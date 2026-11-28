@@ -1,0 +1,19 @@
+# started on Sat Nov 21 16:06:13 2026
+
+
+ Performance counter stats for 'build/bench --cpu 3 --impl ossl-aes256gcm --op seal --sizes 256 --samples 3001' (3 runs):
+
+       628,868,192      cpu_core/cycles/u                                                       ( +-  0.67% )  (62.77%)
+     2,183,919,788      cpu_core/instructions/u                                                 ( +-  0.93% )  (63.16%)
+           202,841      cpu_core/branch-misses/u                                                ( +-  1.38% )  (63.54%)
+     2,168,943,614      cpu_core/uops_issued.any/u                                              ( +-  0.93% )  (63.93%)
+       292,375,207      cpu_core/uops_dispatched.port_0/u                                        ( +-  0.96% )  (64.27%)
+       273,929,287      cpu_core/uops_dispatched.port_1/u                                        ( +-  0.89% )  (64.27%)
+       462,214,508      cpu_core/uops_dispatched.port_2_3_10/u                                        ( +-  1.10% )  (64.27%)
+       296,304,036      cpu_core/uops_dispatched.port_4_9/u                                        ( +-  0.85% )  (64.27%)
+       319,576,437      cpu_core/uops_dispatched.port_5_11/u                                        ( +-  0.76% )  (64.27%)
+       221,019,642      cpu_core/uops_dispatched.port_6/u                                        ( +-  0.86% )  (63.66%)
+       284,367,959      cpu_core/uops_dispatched.port_7_8/u                                        ( +-  1.04% )  (62.87%)
+
+       0.256782378 +- 0.000126242 seconds time elapsed  ( +-  0.05% )
+

@@ -1,0 +1,39 @@
+# tool: breakdown
+# cpu: 3
+# cycles_source: pmu-rdpmc
+# cflags: -O2 -g -Wall -Wextra -std=gnu11
+# samples: 2001
+# k: 32
+# governor: powersave
+# no_turbo: 0
+item,variant,mode,cycles_median,cycles_p10,cycles_p90,instr_median
+seal0,v0,tp,6316.6,6308.2,6341.7,28930.7
+seal0,v0,lat,6317.7,6310.3,6342.0,28932.7
+seal0,v1,tp,232.5,231.4,233.6,701.7
+seal0,v1,lat,253.5,252.4,254.6,703.7
+seal0,v2,tp,237.4,236.0,238.9,760.7
+seal0,v2,lat,263.9,262.8,265.3,762.7
+seal0,v3,tp,223.7,222.7,224.7,752.7
+seal0,v3,lat,246.0,245.0,247.0,754.7
+seal0,ossl-aes256gcm,tp,261.3,260.9,282.2,982.7
+seal0,ossl-aes256gcm,lat,262.1,259.3,286.4,984.7
+seal0,ossl-chacha20poly1305,tp,581.2,579.4,584.8,1838.7
+seal0,ossl-chacha20poly1305,lat,582.4,580.3,585.7,1840.7
+setup,snowv_setup+z0+z1,tp,196.6,195.7,197.6,560.8
+setup,snowv_setup+z0+z1,lat,216.8,215.8,217.8,560.8
+gfmul,karatsuba+reduce,tp,17.9,17.7,18.2,53.9
+gfmul,karatsuba+reduce,lat,40.8,40.1,41.4,53.9
+powers-ser,n=2,tp,21.3,20.9,21.8,86.7
+powers-ser,n=2,lat,47.3,46.9,47.8,87.7
+powers-tree,n=2,tp,24.9,24.7,25.2,128.7
+powers-tree,n=2,lat,54.1,53.7,54.6,129.7
+powers-ser,n=4,tp,68.2,67.3,69.2,182.7
+powers-ser,n=4,lat,106.3,105.2,107.4,183.7
+powers-tree,n=4,tp,74.7,73.8,75.6,270.7
+powers-tree,n=4,lat,105.3,104.3,106.3,271.7
+powers-ser,n=8,tp,180.6,178.9,182.9,374.7
+powers-ser,n=8,lat,216.7,215.3,218.3,375.7
+powers-tree,n=8,tp,171.8,170.8,172.9,649.7
+powers-tree,n=8,lat,204.0,202.8,205.3,650.7
+ossl-gcm-key,aes256 key+iv,tp,317.2,315.7,319.4,921.5
+ossl-gcm-iv,iv only,tp,37.9,37.7,40.7,212.5

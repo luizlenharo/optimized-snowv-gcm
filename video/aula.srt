@@ -1,0 +1,1803 @@
+1
+00:00:00,400 --> 00:00:01,294
+Olá.
+
+2
+00:00:01,594 --> 00:00:07,654
+Nesta aula, vamos percorrer o projeto inteiro do SNOW-V-GCM,
+da teoria até os números finais.
+
+3
+00:00:07,954 --> 00:00:14,700
+A ideia é que, no fim, você consiga explicar cada slide da
+apresentação e responder às perguntas mais prováveis.
+
+4
+00:00:15,000 --> 00:00:19,028
+Vamos com calma, porque há bastante conceito por trás de
+cada resultado.
+
+5
+00:00:20,628 --> 00:00:21,998
+O plano é este.
+
+6
+00:00:22,298 --> 00:00:26,722
+Primeiro, a motivação: por que vale a pena otimizar o
+SNOW-V-GCM.
+
+7
+00:00:27,022 --> 00:00:34,180
+Depois, os fundamentos: o que é uma cifra de fluxo, o que é
+um modo AEAD, como funciona o SNOW-V por dentro, o que é o
+
+8
+00:00:34,180 --> 00:00:38,609
+GCM e como se multiplica no corpo de dois elevado a cento e
+vinte e oito.
+
+9
+00:00:38,909 --> 00:00:44,052
+Em seguida, as quatro versões do código, da referência até a
+versão de passada única.
+
+10
+00:00:44,352 --> 00:00:47,219
+Depois, como validamos e como medimos.
+
+11
+00:00:47,519 --> 00:00:53,859
+Por fim, os resultados, a análise de onde está o gargalo, a
+conclusão e uma rodada de perguntas para treinar.
+
+12
+00:00:55,459 --> 00:00:57,397
+Parte um: motivação.
+
+13
+00:00:58,997 --> 00:01:05,011
+O SNOW-V foi proposto em 2019 por Ekdahl, Johansson, Maximov
+e Yang, para o 5G.
+
+14
+00:01:05,311 --> 00:01:13,856
+Ele usa chave de 256 bits e foi desenhado para aproveitar as
+instruções de AES em hardware e as instruções vetoriais dos
+
+15
+00:01:13,856 --> 00:01:15,493
+processadores modernos.
+
+16
+00:01:15,793 --> 00:01:23,276
+O artigo também define um modo autenticado, o SNOW-V-GCM: o
+keystream do SNOW-V cifra os dados, e o GHASH, a mesma
+
+17
+00:01:23,276 --> 00:01:26,033
+função do GCM, gera a tag de autenticação.
+
+18
+00:01:26,333 --> 00:01:30,130
+Olhe a tabela, com números do próprio artigo em gigabits por
+segundo.
+
+19
+00:01:30,430 --> 00:01:35,445
+Em 16 KB, o SNOW-V sozinho chega a 58,25.
+
+20
+00:01:35,745 --> 00:01:39,333
+Com autenticação, cai para 38,91.
+
+21
+00:01:39,633 --> 00:01:42,129
+Ou seja, o GHASH custa caro.
+
+22
+00:01:42,429 --> 00:01:50,289
+E em pacotes pequenos, até 1 KB, o AES-256-GCM é mais rápido
+que o SNOW-V-GCM.
+
+23
+00:01:50,589 --> 00:01:55,500
+Os próprios autores escrevem que uma implementação otimizada
+poderia dar resultado melhor.
+
+24
+00:01:55,800 --> 00:01:58,528
+Essa frase é a motivação do projeto.
+
+25
+00:02:00,128 --> 00:02:03,344
+Cada objetivo da proposta virou uma versão do código.
+
+26
+00:02:03,644 --> 00:02:08,927
+A v0 é a referência em C portável, validada pelos vetores de
+teste do artigo.
+
+27
+00:02:09,227 --> 00:02:12,768
+A v1 reproduz a implementação vetorial dos autores.
+
+28
+00:02:13,068 --> 00:02:16,028
+A v2 troca o GHASH por uma versão agregada:
+
+29
+00:02:16,328 --> 00:02:22,284
+Karatsuba, potências de H de H¹ a H⁸, e uma única redução a
+cada oito blocos.
+
+30
+00:02:22,584 --> 00:02:30,723
+A v3 faz tudo numa passada só, com a instrução VPCLMULQDQ de
+256 bits e a técnica de stitching.
+
+31
+00:02:31,023 --> 00:02:41,330
+O quinto objetivo é medir: quanto custa cada pacote, e como
+isso se compara ao AES-256-GCM e ao ChaCha20-Poly1305 do
+
+32
+00:02:41,330 --> 00:02:42,041
+OpenSSL.
+
+33
+00:02:42,341 --> 00:02:53,463
+A meta declarada era ficar competitivo com o AES-256-GCM
+também na faixa de 256 B a 2 KB, que é onde o artigo perdia.
+
+34
+00:02:55,063 --> 00:02:57,095
+Parte dois: fundamentos.
+
+35
+00:02:57,395 --> 00:03:00,030
+Esta é a parte mais conceitual da aula.
+
+36
+00:03:01,630 --> 00:03:08,667
+Uma cifra de fluxo gera uma sequência pseudoaleatória, o
+keystream, a partir da chave e de um vetor de inicialização,
+
+37
+00:03:08,667 --> 00:03:08,968
+o IV.
+
+38
+00:03:09,268 --> 00:03:12,147
+Cifrar é fazer XOR do texto claro com o keystream.
+
+39
+00:03:12,447 --> 00:03:14,339
+Decifrar é a mesma operação.
+
+40
+00:03:14,639 --> 00:03:18,784
+Por isso, a regra de ouro: nunca repetir o par chave e IV.
+
+41
+00:03:19,084 --> 00:03:25,516
+Se o mesmo keystream cifrar duas mensagens, o XOR dos dois
+textos cifrados revela o XOR dos dois textos claros.
+
+42
+00:03:25,816 --> 00:03:31,203
+Só cifrar, porém, não basta: alguém pode alterar bits do
+texto cifrado sem ser notado.
+
+43
+00:03:31,503 --> 00:03:33,616
+Um modo AEAD resolve isso.
+
+44
+00:03:33,916 --> 00:03:41,904
+A função seal recebe chave, IV, dados associados e texto
+claro, e devolve o texto cifrado e uma tag de 16 bytes.
+
+45
+00:03:42,204 --> 00:03:48,287
+A função open refaz a tag e só devolve o texto claro se ela
+bater, comparando em tempo constante.
+
+46
+00:03:48,587 --> 00:03:55,507
+Os dados associados, que chamamos de A, são autenticados mas
+não cifrados, como um cabeçalho de pacote.
+
+47
+00:03:55,807 --> 00:04:03,337
+No SNOW-V-GCM, o fluxo é o da figura: keystream, XOR com o
+texto claro, GHASH sobre o texto cifrado e uma máscara
+
+48
+00:04:03,337 --> 00:04:03,737
+final.
+
+49
+00:04:05,337 --> 00:04:14,255
+Este é o SNOW-V em visão geral. À esquerda, dois
+registradores de deslocamento com realimentação linear, os
+
+50
+00:04:14,255 --> 00:04:23,924
+LFSRs A e B, de 256 bits cada. À direita, uma máquina de
+estados finitos, a FSM, com três registradores de 128 bits:
+
+51
+00:04:24,224 --> 00:04:27,127
+R1, R2 e R3.
+
+52
+00:04:27,427 --> 00:04:38,120
+A cada passo, os LFSRs andam oito células, e a FSM combina
+duas torneiras dos LFSRs, T1 e T2, com seus registradores.
+
+53
+00:04:38,420 --> 00:04:45,304
+A saída é z, igual a R1 somado com T1, palavra a palavra de
+32 bits, e depois XOR com R2.
+
+54
+00:04:45,604 --> 00:04:48,518
+Cada passo produz 16 bytes de keystream.
+
+55
+00:04:48,818 --> 00:04:56,372
+O detalhe mais importante para desempenho: a atualização da
+FSM usa duas rodadas de AES por bloco, e cada uma é uma
+
+56
+00:04:56,372 --> 00:04:58,211
+única instrução em hardware.
+
+57
+00:04:58,511 --> 00:05:02,679
+Antes do primeiro bloco útil, há 16 passos de inicialização.
+
+58
+00:05:04,279 --> 00:05:06,009
+Vamos olhar mais de perto.
+
+59
+00:05:06,309 --> 00:05:14,145
+Cada LFSR tem 16 células de 16 bits, e cada célula é um
+elemento do corpo de dois elevado a dezesseis.
+
+60
+00:05:14,445 --> 00:05:21,144
+As recorrências estão no slide: a nova célula de A depende
+de B, de A multiplicado por alfa, de outra célula de A e de
+
+61
+00:05:21,144 --> 00:05:23,188
+A multiplicado pelo inverso de alfa.
+
+62
+00:05:23,488 --> 00:05:29,757
+Multiplicar por alfa é barato: desloca um bit e, se saiu um
+bit pela esquerda, faz XOR com uma constante.
+
+63
+00:05:30,057 --> 00:05:33,842
+Os dois LFSRs se alimentam mutuamente.
+
+64
+00:05:34,142 --> 00:05:39,529
+Na FSM, T1 é a metade alta de B e T2 é a metade baixa de A.
+
+65
+00:05:39,829 --> 00:05:44,264
+R1 recebe uma soma que passa por sigma, uma permutação de
+bytes.
+
+66
+00:05:44,564 --> 00:05:52,586
+R2 recebe uma rodada de AES aplicada a R1, e R3 recebe uma
+rodada de AES aplicada a R2.
+
+67
+00:05:52,886 --> 00:05:58,645
+Uma rodada de AES com chave zero é exatamente o que a
+instrução AESENC calcula.
+
+68
+00:05:58,945 --> 00:06:07,909
+Na inicialização, a chave e o IV são carregados nos LFSRs, e
+durante 16 passos a saída z não vira keystream: ela volta
+
+69
+00:06:07,909 --> 00:06:09,580
+para dentro do LFSR A.
+
+70
+00:06:09,880 --> 00:06:13,502
+Nos dois últimos passos, a chave é somada de novo em R1.
+
+71
+00:06:13,802 --> 00:06:15,230
+Guarde este número:
+
+72
+00:06:15,530 --> 00:06:18,734
+16 passos de inicialização a cada pacote.
+
+73
+00:06:20,334 --> 00:06:23,864
+Agora o GCM, como é no AES-GCM.
+
+74
+00:06:24,164 --> 00:06:29,772
+A cifração é o modo contador: cada bloco de texto claro faz
+XOR com o AES de um contador.
+
+75
+00:06:30,072 --> 00:06:32,301
+A autenticação é o GHASH.
+
+76
+00:06:32,601 --> 00:06:39,873
+A entrada do GHASH é a sequência de blocos de 16 bytes: os
+dados associados completados com zeros, o texto cifrado
+
+77
+00:06:39,873 --> 00:06:44,466
+completado com zeros, e um bloco final com os dois
+comprimentos em bits.
+
+78
+00:06:44,766 --> 00:06:51,858
+O GHASH é o método de Horner no corpo de dois elevado a
+cento e vinte e oito: começa em zero e, a cada bloco, faz
+
+79
+00:06:51,858 --> 00:06:54,054
+XOR com o bloco e multiplica por H.
+
+80
+00:06:54,354 --> 00:07:00,789
+Expandindo, isso é avaliar um polinômio no ponto H: o
+primeiro bloco é multiplicado pela maior potência de H, e o
+
+81
+00:07:00,789 --> 00:07:01,529
+último por H.
+
+82
+00:07:01,829 --> 00:07:08,005
+No AES-GCM, a tag é esse resultado mais o AES do contador
+inicial.
+
+83
+00:07:08,305 --> 00:07:13,843
+Sem conhecer H, um atacante não consegue prever como uma
+alteração no texto cifrado muda a tag.
+
+84
+00:07:15,443 --> 00:07:18,729
+E aqui está a diferença estrutural do SNOW-V-GCM.
+
+85
+00:07:19,029 --> 00:07:23,429
+A chave do GHASH, H, é o primeiro bloco de keystream, z
+zero.
+
+86
+00:07:23,729 --> 00:07:27,421
+A máscara da tag, M, é o segundo bloco, z um.
+
+87
+00:07:27,721 --> 00:07:31,158
+Só a partir do terceiro bloco o keystream cifra os dados.
+
+88
+00:07:31,458 --> 00:07:35,614
+Como o keystream depende da chave e do IV, H também depende
+do IV.
+
+89
+00:07:35,914 --> 00:07:44,298
+No AES-GCM, H é o AES de zero, que só depende da chave: um
+servidor calcula H e as potências de H uma vez por chave e
+
+90
+00:07:44,298 --> 00:07:46,735
+reaproveita em milhões de pacotes.
+
+91
+00:07:47,035 --> 00:07:53,571
+No SNOW-V-GCM, todo pacote paga a inicialização de 16 passos
+e recalcula as potências de H.
+
+92
+00:07:53,871 --> 00:07:59,688
+Esse custo fixo vai aparecer nos resultados, e é uma
+propriedade do modo, não da implementação.
+
+93
+00:08:01,288 --> 00:08:04,875
+Como se multiplica no corpo de dois elevado a cento e vinte
+e oito?
+
+94
+00:08:05,175 --> 00:08:10,725
+Cada elemento é um polinômio de grau menor que 128, com
+coeficientes zero ou um.
+
+95
+00:08:11,025 --> 00:08:13,660
+Somar é XOR, coeficiente a coeficiente.
+
+96
+00:08:13,960 --> 00:08:19,707
+Multiplicar é multiplicar os polinômios sem vai-um e depois
+reduzir módulo o polinômio P do GCM.
+
+97
+00:08:20,007 --> 00:08:21,830
+Veja o exemplo da tabela.
+
+98
+00:08:22,130 --> 00:08:26,333
+Em inteiros, três vezes três dá nove, porque os vai-uns se
+propagam.
+
+99
+00:08:26,633 --> 00:08:30,882
+Sem vai-um, as somas viram XOR, e o resultado é x ao
+quadrado mais um.
+
+100
+00:08:31,182 --> 00:08:39,553
+O produto de dois polinômios de 128 bits tem até 255 bits, e
+a redução traz o resultado de volta para 128.
+
+101
+00:08:39,853 --> 00:08:46,064
+A instrução PCLMULQDQ faz um produto sem vai-um de 64 por 64
+bits.
+
+102
+00:08:46,364 --> 00:08:54,224
+Dividindo cada operando em metade alta e metade baixa, um
+produto de 128 bits precisa de quatro dessas instruções.
+
+103
+00:08:54,524 --> 00:09:01,200
+Um detalhe chato: o GCM numera os bits ao contrário, com o
+bit zero no bit mais significativo do primeiro byte.
+
+104
+00:09:01,500 --> 00:09:05,819
+Por isso as implementações invertem os bytes e fazem um
+deslocamento de um bit.
+
+105
+00:09:06,119 --> 00:09:08,359
+É o chamado domínio refletido.
+
+106
+00:09:09,959 --> 00:09:17,722
+O produto de 128 bits tem três termos: a parte alta vezes a
+parte alta, a parte baixa vezes a parte baixa, e o termo do
+
+107
+00:09:17,722 --> 00:09:20,397
+meio, que soma os dois produtos cruzados.
+
+108
+00:09:20,697 --> 00:09:23,297
+Ingenuamente, são quatro multiplicações.
+
+109
+00:09:24,897 --> 00:09:29,228
+O truque de Karatsuba é obter o termo do meio a partir dos
+outros dois.
+
+110
+00:09:29,528 --> 00:09:36,355
+Multiplica-se a soma das metades de a pela soma das metades
+de b, e depois somam-se os dois produtos que já tínhamos.
+
+111
+00:09:36,655 --> 00:09:38,814
+Sobra exatamente o termo do meio.
+
+112
+00:09:39,114 --> 00:09:43,154
+São três multiplicações em vez de quatro, mais alguns XORs.
+
+113
+00:09:43,454 --> 00:09:49,004
+Em característica dois, subtrair é o mesmo que somar, então
+não há sinal nem vai-um para cuidar.
+
+114
+00:09:49,304 --> 00:09:55,237
+Além disso, a soma das metades de cada potência de H pode
+ser calculada uma vez e guardada.
+
+115
+00:09:55,537 --> 00:10:01,504
+E o termo do meio também é linear, então, no GHASH agregado,
+ele é combinado uma única vez por grupo.
+
+116
+00:10:01,804 --> 00:10:08,166
+Na nossa máquina, um produto completo, com Karatsuba e
+redução, leva 41 ciclos de latência.
+
+117
+00:10:08,466 --> 00:10:13,064
+Mas, se os produtos forem independentes, sai um a cada 18
+ciclos.
+
+118
+00:10:13,364 --> 00:10:17,578
+Essa diferença entre latência e vazão é a chave do próximo
+slide.
+
+119
+00:10:19,178 --> 00:10:22,998
+Este é o slide da apresentação que resume a ideia da v2.
+
+120
+00:10:23,298 --> 00:10:28,836
+No Horner, cada bloco precisa do resultado do bloco
+anterior: há um elo de dependência por bloco.
+
+121
+00:10:29,136 --> 00:10:37,586
+Mas, se expandirmos oito passos do Horner, aparece a fórmula
+do slide: o primeiro bloco, já somado ao acumulador, vezes
+
+122
+00:10:37,586 --> 00:10:42,557
+H⁸, mais o segundo vezes H⁷, e assim por diante, até o
+oitavo vezes H.
+
+123
+00:10:42,857 --> 00:10:45,864
+Agora os oito produtos são independentes entre si.
+
+124
+00:10:46,164 --> 00:10:53,699
+E como a redução é linear, podemos somar os oito produtos de
+256 bits e reduzir uma única vez.
+
+125
+00:10:53,999 --> 00:10:57,772
+O preço é ter as potências de H¹ a H⁸ prontas.
+
+126
+00:10:58,072 --> 00:11:01,927
+No AES-GCM, isso é feito uma vez por chave.
+
+127
+00:11:02,227 --> 00:11:05,060
+No SNOW-V-GCM, a cada pacote.
+
+128
+00:11:06,660 --> 00:11:08,006
+Vamos visualizar.
+
+129
+00:11:08,306 --> 00:11:12,010
+No Horner da v1, cada multiplicação espera a anterior
+terminar.
+
+130
+00:11:12,310 --> 00:11:17,163
+O tempo de um grupo de oito blocos é cerca de oito vezes a
+latência de um produto com redução.
+
+131
+00:11:17,463 --> 00:11:22,699
+O processador tem unidades ociosas, mas não tem trabalho
+independente para dar a elas.
+
+132
+00:11:24,299 --> 00:11:28,235
+Na versão agregada, os oito produtos não dependem uns dos
+outros.
+
+133
+00:11:28,535 --> 00:11:32,389
+O processador, que executa fora de ordem, sobrepõe todos
+eles.
+
+134
+00:11:32,689 --> 00:11:35,511
+No fim, uma soma e uma única redução.
+
+135
+00:11:35,811 --> 00:11:42,164
+Agora o limite deixa de ser a latência e passa a ser a
+vazão: quantas instruções as portas de execução conseguem
+
+136
+00:11:42,164 --> 00:11:43,299
+processar por ciclo.
+
+137
+00:11:43,599 --> 00:11:50,101
+Guarde esta distinção entre limite por latência e limite por
+portas, porque ela é o centro da análise de resultados.
+
+138
+00:11:51,701 --> 00:11:54,243
+Parte três: as quatro versões.
+
+139
+00:11:55,843 --> 00:11:58,815
+A tabela resume o que muda de uma versão para outra.
+
+140
+00:11:59,115 --> 00:12:06,209
+A v0 é C portável, traduzida do apêndice D do artigo, com
+GHASH bit a bit e duas passadas sobre os dados.
+
+141
+00:12:06,509 --> 00:12:15,440
+A v1 usa AES-NI e AVX2 no SNOW-V, como no apêndice E, e um
+GHASH com PCLMULQDQ que, a cada oito blocos, faz 32
+
+142
+00:12:15,440 --> 00:12:17,956
+multiplicações e oito reduções.
+
+143
+00:12:18,256 --> 00:12:22,204
+A v2 mantém o SNOW-V da v1 e troca o GHASH pelo agregado:
+
+144
+00:12:22,504 --> 00:12:25,917
+24 multiplicações e uma redução por grupo.
+
+145
+00:12:26,217 --> 00:12:32,243
+A v3 faz uma passada só e usa VPCLMULQDQ de 256 bits:
+
+146
+00:12:32,543 --> 00:12:35,329
+12 instruções e uma redução por grupo.
+
+147
+00:12:35,629 --> 00:12:42,361
+Todas seguem o mesmo contrato: não exigem alinhamento nem
+bytes de folga, funcionam in-place e comparam a tag em tempo
+
+148
+00:12:42,361 --> 00:12:42,932
+constante.
+
+149
+00:12:43,232 --> 00:12:49,953
+Vale citar que corrigimos problemas do código do artigo: o
+decrypt vetorial escrevia no buffer do texto cifrado, a
+
+150
+00:12:49,953 --> 00:12:56,615
+função de multiplicação do GHASH violava a regra de strict
+aliasing do C, a falha da tag chamava exit, e o código
+
+151
+00:12:56,615 --> 00:12:59,091
+exigia 16 bytes de folga no fim do buffer.
+
+152
+00:13:00,691 --> 00:13:03,025
+Detalhes da v2 e da v3.
+
+153
+00:13:03,325 --> 00:13:10,616
+A v2 calcula H¹ a H⁸ em série, uma depois da outra, e
+processa grupos de oito blocos com uma redução por grupo.
+
+154
+00:13:10,916 --> 00:13:16,593
+Quando sobram menos de oito blocos, digamos k, ela usa as
+potências de H elevado a k até H.
+
+155
+00:13:16,893 --> 00:13:20,039
+E só calcula as potências que o pacote realmente usa.
+
+156
+00:13:20,339 --> 00:13:22,882
+A v3 vai além em três frentes.
+
+157
+00:13:23,182 --> 00:13:31,973
+Primeiro, com VPCLMULQDQ, cada instrução faz dois produtos,
+um em cada metade do registrador de 256 bits, então as
+
+158
+00:13:31,973 --> 00:13:36,986
+potências são guardadas aos pares, H⁸ com H⁷, e assim por
+diante.
+
+159
+00:13:37,286 --> 00:13:44,574
+Segundo, a cifração vira um pipeline de software: no mesmo
+laço, gera o keystream do grupo g e faz o GHASH do grupo g
+
+160
+00:13:44,574 --> 00:13:46,504
+menos um, como mostra a figura.
+
+161
+00:13:46,804 --> 00:13:52,609
+Terceiro, as potências de H são calculadas em árvore, com
+profundidade três em vez de sete.
+
+162
+00:13:54,209 --> 00:13:55,800
+Por que uma passada só?
+
+163
+00:13:56,100 --> 00:14:03,393
+Na v1 e na v2, há dois laços: o primeiro gera o keystream e
+cifra o buffer inteiro, o segundo volta ao começo e passa o
+
+164
+00:14:03,393 --> 00:14:05,109
+GHASH sobre o texto cifrado.
+
+165
+00:14:05,409 --> 00:14:11,110
+Os dados são lidos duas vezes, e cada laço sozinho usa só
+parte dos recursos do processador.
+
+166
+00:14:11,410 --> 00:14:18,759
+Na v3, um único laço processa grupos de 128 bytes, e no
+mesmo corpo estão o keystream do grupo atual e o GHASH do
+
+167
+00:14:18,759 --> 00:14:19,734
+grupo anterior.
+
+168
+00:14:20,034 --> 00:14:25,778
+Isso é o stitching: costurar as instruções de duas tarefas
+independentes, para que o escalonador do processador
+
+169
+00:14:25,778 --> 00:14:28,521
+preencha as folgas de uma com as instruções da outra.
+
+170
+00:14:28,821 --> 00:14:38,291
+Somado a isso, o VPCLMULQDQ de 256 bits faz dois produtos
+por instrução, o que reduz as 24 multiplicações da v2 para
+
+171
+00:14:38,291 --> 00:14:39,026
+12 na v3.
+
+172
+00:14:40,626 --> 00:14:42,925
+Como calcular as oito potências de H?
+
+173
+00:14:43,225 --> 00:14:49,076
+Em série, como na v2, cada potência é a anterior vezes H:
+uma cadeia de profundidade sete.
+
+174
+00:14:49,376 --> 00:15:03,601
+Em árvore, como na v3, H² é H vezes H; H³ e H⁴ saem de H²; e
+H⁵ a H⁸ são H⁴ vezes H, H², H³ e H⁴, quatro produtos
+
+175
+00:15:03,601 --> 00:15:05,363
+independentes.
+
+176
+00:15:05,663 --> 00:15:07,753
+A profundidade cai para três.
+
+177
+00:15:08,053 --> 00:15:11,455
+Na teoria, isso deveria cortar o tempo pela metade.
+
+178
+00:15:11,755 --> 00:15:19,278
+Na prática, medimos 181 ciclos em série e 172 em árvore:
+ganho de só 5%.
+
+179
+00:15:19,578 --> 00:15:20,588
+Por quê?
+
+180
+00:15:20,888 --> 00:15:26,194
+Porque a execução fora de ordem já sobrepõe a cadeia da
+série com o resto do trabalho do pacote.
+
+181
+00:15:26,494 --> 00:15:32,380
+É uma lição importante: reduzir a profundidade de uma cadeia
+só ajuda quando ela é o caminho crítico.
+
+182
+00:15:33,980 --> 00:15:36,999
+Parte quatro: validação e metodologia.
+
+183
+00:15:38,599 --> 00:15:44,148
+Antes de medir qualquer coisa, precisamos ter certeza de que
+as quatro versões estão corretas.
+
+184
+00:15:44,448 --> 00:15:46,109
+São quatro camadas.
+
+185
+00:15:46,409 --> 00:15:53,704
+Primeiro, os nove vetores de teste do apêndice C do artigo,
+três do SNOW-V e seis do SNOW-V-GCM, testando também a
+
+186
+00:15:53,704 --> 00:15:57,287
+operação in-place e a rejeição de mensagens adulteradas.
+
+187
+00:15:57,587 --> 00:16:05,723
+Segundo, o teste diferencial: dez mil entradas aleatórias,
+de zero a 16448 bytes, comparando cada versão com a v0,
+
+188
+00:16:05,723 --> 00:16:11,148
+incluindo tamanhos de borda e canários para detectar escrita
+fora do buffer.
+
+189
+00:16:11,448 --> 00:16:18,843
+Terceiro, o GHASH isolado, comparado com uma referência bit
+a bit que por sua vez foi validada contra o OpenSSL.
+
+190
+00:16:19,143 --> 00:16:25,645
+Quarto, mutantes: implementações erradas de propósito, para
+provar que os testes realmente reprovam erros.
+
+191
+00:16:25,945 --> 00:16:30,879
+E foi ao compilar com clang que achamos um bug sutil, que
+vamos detalhar daqui a pouco.
+
+192
+00:16:32,479 --> 00:16:33,721
+Como medimos.
+
+193
+00:16:34,021 --> 00:16:37,980
+A máquina é um Intel Core Ultra 5 125H.
+
+194
+00:16:38,280 --> 00:16:46,338
+Fixamos o processo num núcleo de desempenho, com a irmã do
+hyperthreading ociosa, e a frequência travada em 2,49 GHz.
+
+195
+00:16:46,638 --> 00:16:53,927
+Medimos ciclos do núcleo lendo o contador de desempenho com
+a instrução rdpmc, e reportamos ciclos por byte, que
+
+196
+00:16:53,927 --> 00:16:55,229
+abreviamos como cpb.
+
+197
+00:16:55,529 --> 00:16:56,748
+Menor é melhor.
+
+198
+00:16:57,048 --> 00:17:06,731
+Cada ponto tem 1001 amostras, tomamos a mediana, e repetimos
+5 rodadas: a dispersão mediana entre rodadas foi de 0,48%.
+
+199
+00:17:07,031 --> 00:17:10,409
+Cada pacote usa um IV novo, como num protocolo real.
+
+200
+00:17:10,709 --> 00:17:17,907
+No AES-GCM do OpenSSL, a chave fica fixa e só o IV muda, que
+é o uso realista.
+
+201
+00:17:18,207 --> 00:17:27,170
+Além disso, medimos as peças do custo fixo separadamente, e
+analisamos os laços com llvm-mca, uiCA e perf stat.
+
+202
+00:17:27,470 --> 00:17:31,209
+E há uma lição de medição neste slide, que é o segundo bug
+do próximo.
+
+203
+00:17:32,809 --> 00:17:35,479
+O primeiro bug estava no código da cifra.
+
+204
+00:17:35,779 --> 00:17:40,771
+A linha atribuía ao campo hi do estado o XOR dele mesmo com
+o resultado de uma função f.
+
+205
+00:17:41,071 --> 00:17:43,359
+Só que f também altera esse campo.
+
+206
+00:17:43,659 --> 00:17:47,734
+Em C, a ordem de avaliação dos operandos não é especificada.
+
+207
+00:17:48,034 --> 00:17:51,528
+O gcc chamava f primeiro e por acaso acertava.
+
+208
+00:17:51,828 --> 00:17:57,645
+O clang lia o valor antigo do campo e reprovava o teste de
+vetores, mesmo sem otimização.
+
+209
+00:17:57,945 --> 00:18:02,693
+A correção é guardar o resultado de f numa variável
+temporária antes do XOR.
+
+210
+00:18:02,993 --> 00:18:06,697
+Moral: testar com mais de um compilador encontra bugs reais.
+
+211
+00:18:06,997 --> 00:18:09,214
+O segundo bug estava no benchmark.
+
+212
+00:18:09,514 --> 00:18:16,004
+Para trocar o IV, o bench gravava só 8 bytes, e a cifra logo
+em seguida lia os 16 bytes do IV.
+
+213
+00:18:16,304 --> 00:18:22,713
+Normalmente, uma leitura logo após uma escrita recebe o dado
+direto do store buffer, o que se chama store forwarding.
+
+214
+00:18:23,013 --> 00:18:28,934
+Mas quando a leitura é maior que a escrita pendente, isso
+falha, e a leitura espera a escrita chegar à cache.
+
+215
+00:18:29,234 --> 00:18:34,586
+Isso custava cerca de 30 ciclos por seal e inflava os
+resultados de pacotes pequenos.
+
+216
+00:18:34,886 --> 00:18:38,195
+A correção foi uma única escrita de 16 bytes.
+
+217
+00:18:38,495 --> 00:18:41,665
+Todos os números desta aula já são os corrigidos.
+
+218
+00:18:43,265 --> 00:18:45,529
+Parte cinco: resultados.
+
+219
+00:18:47,129 --> 00:18:52,493
+Este é o gráfico principal: ciclos por byte do seal, em
+função do tamanho do pacote.
+
+220
+00:18:52,793 --> 00:18:58,644
+Todas as curvas descem da esquerda para a direita, porque o
+custo fixo por pacote é diluído em mais bytes.
+
+221
+00:18:58,944 --> 00:19:05,004
+A v1 estaciona cedo, perto de 2,4 ciclos por byte, porque
+seu GHASH é lento por byte.
+
+222
+00:19:05,304 --> 00:19:08,369
+A v2 e a v3 descem bem mais.
+
+223
+00:19:08,669 --> 00:19:18,306
+O AES-256-GCM fica um pouco abaixo da v3 em quase todos os
+tamanhos, exceto em 64 B.
+
+224
+00:19:18,606 --> 00:19:23,726
+E o ChaCha20-Poly1305 fica acima da v3 em todos os tamanhos.
+
+225
+00:19:25,326 --> 00:19:26,963
+Os números exatos.
+
+226
+00:19:27,263 --> 00:19:37,247
+Em 16 KB, a v3 faz 0,79 ciclos por byte, contra 2,36 da v1:
+uma melhora de 2,97 vezes.
+
+227
+00:19:37,547 --> 00:19:43,178
+O AES-256-GCM faz 0,64.
+
+228
+00:19:43,478 --> 00:19:51,559
+Em 256 B, a v3 faz 2,37, e o AES-GCM, 1,96.
+
+229
+00:19:51,859 --> 00:19:55,272
+Em 64 B, a v3 vence:
+
+230
+00:19:55,572 --> 00:19:59,078
+5,82 contra 6,19.
+
+231
+00:19:59,378 --> 00:20:04,301
+O ChaCha20-Poly1305 perde para a v3 em todos os tamanhos.
+
+232
+00:20:04,601 --> 00:20:12,995
+Repare na última linha: o SNOW-V sozinho, sem autenticação,
+faz 0,62 ciclos por byte em 16 KB.
+
+233
+00:20:13,295 --> 00:20:20,423
+Esse número é o piso de qualquer versão, e vai ser decisivo
+para entender por que não alcançamos o AES-GCM.
+
+234
+00:20:20,723 --> 00:20:29,192
+Uma curiosidade: em 64 B, a v2 fica ligeiramente atrás da
+v1, porque paga as potências de H e quase não tem blocos
+
+235
+00:20:29,192 --> 00:20:30,603
+para aproveitá-las.
+
+236
+00:20:32,203 --> 00:20:38,610
+Para comparar com o artigo, usamos razões de vazão, e não
+gigabits por segundo, porque as máquinas são diferentes: a
+
+237
+00:20:38,610 --> 00:20:40,156
+razão cancela o processador.
+
+238
+00:20:40,456 --> 00:20:45,065
+Primeiro par de linhas: quanto da vazão do keystream sobra
+depois da autenticação.
+
+239
+00:20:45,365 --> 00:20:50,184
+No artigo, em 16 KB, sobravam 0,67.
+
+240
+00:20:50,484 --> 00:20:53,421
+Na v3, sobram 0,78.
+
+241
+00:20:53,721 --> 00:20:56,809
+Então nossa autenticação custa menos que a do artigo.
+
+242
+00:20:57,109 --> 00:20:58,398
+Segundo par:
+
+243
+00:20:58,698 --> 00:21:02,111
+SNOW-V-GCM dividido por AES-GCM.
+
+244
+00:21:02,411 --> 00:21:08,007
+No artigo, em 16 KB, o SNOW-V-GCM era 1,13 vezes mais
+rápido.
+
+245
+00:21:08,307 --> 00:21:13,439
+Aqui, a v3 tem só 0,81 da vazão do AES-GCM.
+
+246
+00:21:13,739 --> 00:21:15,434
+A relação se inverteu.
+
+247
+00:21:15,734 --> 00:21:23,582
+O terceiro par explica por quê: no artigo, o keystream do
+SNOW-V era 1,66 vezes mais rápido que o AES-CTR.
+
+248
+00:21:23,882 --> 00:21:29,025
+Na nossa máquina, ele tem só 0,80 da vazão do AES-CTR.
+
+249
+00:21:29,325 --> 00:21:35,653
+A premissa do artigo, de que o SNOW-V é muito mais rápido
+que o AES, não vale nesta microarquitetura.
+
+250
+00:21:37,253 --> 00:21:39,912
+Um modelo simples ajuda a ler tudo isso.
+
+251
+00:21:40,212 --> 00:21:45,192
+O número de ciclos de um pacote de n bytes é aproximadamente
+a mais b vezes n.
+
+252
+00:21:45,492 --> 00:21:50,241
+O a é o custo fixo por pacote: inicialização, potências de
+H, tag.
+
+253
+00:21:50,541 --> 00:21:53,501
+O b é o custo por byte no regime permanente.
+
+254
+00:21:53,801 --> 00:21:57,586
+Dividindo por n, os ciclos por byte são a sobre n mais b.
+
+255
+00:21:57,886 --> 00:22:00,138
+Em pacote pequeno, domina o a.
+
+256
+00:22:00,438 --> 00:22:02,563
+Em pacote grande, domina o b.
+
+257
+00:22:02,863 --> 00:22:05,649
+A tabela tem o ajuste por mínimos quadrados.
+
+258
+00:22:05,949 --> 00:22:13,891
+A v1 tem a pequeno, 202 ciclos, porque não calcula
+potências, mas tem b alto, 2,354.
+
+259
+00:22:14,191 --> 00:22:20,599
+A v2 e a v3 trocam custo fixo por custo por byte: a perto de
+400, b abaixo de um.
+
+260
+00:22:20,899 --> 00:22:26,403
+A v3 tem a de 406 e b de 0,779.
+
+261
+00:22:26,703 --> 00:22:33,285
+O AES-GCM tem a de 359 e b de 0,631.
+
+262
+00:22:33,585 --> 00:22:40,633
+Ou seja, o AES-GCM é melhor nos dois termos, o que explica
+por que ele vence em quase todos os tamanhos.
+
+263
+00:22:42,233 --> 00:22:49,326
+Agora o custo fixo em detalhe, que era o quinto objetivo. À
+esquerda, o seal de um pacote vazio, zero bytes.
+
+264
+00:22:49,626 --> 00:22:55,989
+A v3 custa 224 ciclos e o AES-GCM, 261.
+
+265
+00:22:56,289 --> 00:22:58,216
+A v3 até ganha aqui.
+
+266
+00:22:58,516 --> 00:23:04,634
+Mas um pacote vazio quase não usa potências de H. À direita,
+as peças do SNOW-V-GCM.
+
+267
+00:23:04,934 --> 00:23:10,368
+A inicialização com os dois primeiros blocos custa 197
+ciclos.
+
+268
+00:23:10,668 --> 00:23:16,194
+As oito potências de H custam 181 em série ou 172 em árvore.
+
+269
+00:23:16,494 --> 00:23:23,913
+Somando inicialização e potências, são 369 ciclos que todo
+pacote paga, porque H depende do IV.
+
+270
+00:23:24,213 --> 00:23:27,475
+Compare com o AES-GCM trocando só o IV:
+
+271
+00:23:27,775 --> 00:23:29,610
+38 ciclos.
+
+272
+00:23:29,910 --> 00:23:37,828
+Se o AES-GCM tivesse de trocar a chave a cada pacote,
+pagaria 317, parecido com o SNOW-V-GCM.
+
+273
+00:23:38,128 --> 00:23:47,338
+Isso explica os pacotes pequenos: em 64 B, a v3 usa poucas
+potências e vence; a partir de 128 B entram as oito, e ela
+
+274
+00:23:47,338 --> 00:23:48,519
+passa a perder.
+
+275
+00:23:50,119 --> 00:23:55,599
+Em 16 KB, o custo fixo é desprezível, e dá para isolar o
+custo do GHASH.
+
+276
+00:23:55,899 --> 00:24:00,856
+A conta é simples: ciclos por byte do seal menos ciclos por
+byte do keystream sozinho.
+
+277
+00:24:01,156 --> 00:24:05,684
+Na v1, o GHASH acrescenta 1,74 ciclos por byte.
+
+278
+00:24:05,984 --> 00:24:08,561
+Na v2, 0,37.
+
+279
+00:24:08,861 --> 00:24:11,508
+Na v3, 0,17.
+
+280
+00:24:11,808 --> 00:24:17,323
+A coluna da direita é o que o llvm-mca diz sobre o laço
+quente de cada versão.
+
+281
+00:24:17,623 --> 00:24:21,988
+O GHASH da v1 é limitado por dependência: é a cadeia do
+Horner.
+
+282
+00:24:22,288 --> 00:24:26,445
+O da v2 e o laço fundido da v3 são limitados por portas.
+
+283
+00:24:26,745 --> 00:24:30,715
+Da v1 para a v2, a agregação quebrou a cadeia de latência.
+
+284
+00:24:31,015 --> 00:24:37,656
+Da v2 para a v3, a passada única e os produtos de 256 bits
+reduziram o trabalho.
+
+285
+00:24:37,956 --> 00:24:45,684
+Os modelos subestimam o medido em 15 a 24%, o que é
+esperado, porque não existe modelo do Redwood Cove, o núcleo
+
+286
+00:24:45,684 --> 00:24:46,374
+desta CPU.
+
+287
+00:24:46,674 --> 00:24:50,772
+Usamos os modelos do Golden Cove e do Tiger Lake, que são
+vizinhos.
+
+288
+00:24:52,372 --> 00:24:55,785
+Antes do próximo resultado, um pouco de microarquitetura.
+
+289
+00:24:56,085 --> 00:25:01,275
+O processador quebra cada instrução em uma ou mais
+micro-operações, as uops.
+
+290
+00:25:01,575 --> 00:25:05,569
+Cada uop vai para uma porta de execução capaz de executá-la.
+
+291
+00:25:05,869 --> 00:25:14,181
+No Redwood Cove, as operações vetoriais que usamos, AESENC,
+PCLMUL, XOR e shuffles, só executam nas portas 0, 1 e 5.
+
+292
+00:25:14,481 --> 00:25:17,361
+Um laço pode ser limitado de dois jeitos.
+
+293
+00:25:17,661 --> 00:25:22,386
+Por latência, quando uma cadeia de dependências faz cada
+iteração esperar a anterior.
+
+294
+00:25:22,686 --> 00:25:28,677
+Ou por portas, quando há uops demais para as portas
+disponíveis, mesmo sem dependência nenhuma.
+
+295
+00:25:28,977 --> 00:25:37,066
+O llvm-mca e o uiCA são simuladores estáticos: recebem o
+assembly do laço, estimam quantos ciclos cada iteração leva
+
+296
+00:25:37,066 --> 00:25:39,577
+e dizem qual dos dois limites manda.
+
+297
+00:25:39,877 --> 00:25:46,111
+O perf stat faz o complemento no processador real: conta
+quantas uops cada porta despachou por ciclo.
+
+298
+00:25:46,411 --> 00:25:49,500
+Um valor perto de um significa porta saturada.
+
+299
+00:25:51,100 --> 00:25:53,201
+Este é o ponto alto da análise.
+
+300
+00:25:53,501 --> 00:25:58,377
+Nossa hipótese inicial era que o keystream seria limitado
+pela cadeia da FSM:
+
+301
+00:25:58,677 --> 00:26:03,971
+R1 vai para a AESENC, que vira R2, que volta para R1, a cada
+bloco.
+
+302
+00:26:04,271 --> 00:26:06,651
+Os dados refutaram essa hipótese.
+
+303
+00:26:06,951 --> 00:26:14,591
+O uiCA estima 7,7 ciclos por bloco pelo limite das portas e
+só 3,0 pela cadeia de dependências.
+
+304
+00:26:14,891 --> 00:26:24,515
+O llvm-mca conta 26 uops por bloco, quase todas vetoriais,
+para só três portas, ocupadas em 96% dos ciclos.
+
+305
+00:26:24,815 --> 00:26:27,230
+E o perf stat confirma no hardware.
+
+306
+00:26:27,530 --> 00:26:35,959
+Na v1, as portas 0 e 1 ficam ociosas quase metade do tempo,
+por volta de 0,53: é a assinatura da cadeia do GHASH.
+
+307
+00:26:36,259 --> 00:26:46,522
+Na v3, elas estão em 0,86 e 0,88, e as portas 5 e 11 juntas
+perto de uma uop por ciclo, muito parecido com o AES-GCM.
+
+308
+00:26:46,822 --> 00:26:52,801
+Ou seja, a v3 e o AES-GCM estão os dois no limite das portas
+vetoriais.
+
+309
+00:26:53,101 --> 00:27:00,335
+No laço fundido, o GHASH disputa essas mesmas portas com o
+keystream: o stitching não esconde o GHASH, só aproveita as
+
+310
+00:27:00,335 --> 00:27:00,764
+folgas.
+
+311
+00:27:01,064 --> 00:27:07,403
+Um detalhe: o contador da porta 5 soma também a porta 11,
+então essa coluna não é só a porta 5.
+
+312
+00:27:09,003 --> 00:27:13,032
+Agora fica fácil responder à pergunta mais provável da
+apresentação.
+
+313
+00:27:13,332 --> 00:27:16,664
+No regime permanente, o seal é keystream mais GHASH.
+
+314
+00:27:16,964 --> 00:27:21,654
+O keystream do SNOW-V, sozinho, custa 0,62 ciclos por byte.
+
+315
+00:27:21,954 --> 00:27:29,361
+O AES-256-GCM inteiro, com autenticação, custa 0,64.
+
+316
+00:27:29,661 --> 00:27:34,897
+Para empatar, o nosso GHASH teria de custar no máximo 0,02
+ciclos por byte.
+
+317
+00:27:35,197 --> 00:27:41,235
+O GHASH do OpenSSL custa 0,15, e o da v3, 0,17.
+
+318
+00:27:41,535 --> 00:27:45,261
+Nenhum GHASH conhecido chega perto de 0,02.
+
+319
+00:27:45,561 --> 00:27:52,388
+Então o problema não é o GHASH: é o keystream do SNOW-V, que
+nesta CPU é mais lento que o AES-CTR.
+
+320
+00:27:52,688 --> 00:28:01,106
+Nos pacotes pequenos, o custo fixo é parecido, mas a partir
+de 128 B entram as oito potências de H, que o AES-GCM não
+
+321
+00:28:01,106 --> 00:28:01,465
+paga.
+
+322
+00:28:01,765 --> 00:28:06,154
+A frase para levar: a premissa do artigo não vale nesta
+microarquitetura.
+
+323
+00:28:07,754 --> 00:28:09,716
+Parte seis: conclusão.
+
+324
+00:28:11,316 --> 00:28:12,396
+Resumindo.
+
+325
+00:28:12,696 --> 00:28:20,683
+Implementamos quatro versões do SNOW-V-GCM, todas validadas
+por vetores, teste diferencial, GHASH isolado e mutantes.
+
+326
+00:28:20,983 --> 00:28:27,856
+O custo da autenticação acima do keystream caiu de 1,74 para
+0,17 ciclos por byte.
+
+327
+00:28:28,156 --> 00:28:34,205
+A v3 mantém 0,78 da vazão do keystream, contra 0,67 no
+artigo.
+
+328
+00:28:34,505 --> 00:28:44,002
+Ela supera o ChaCha20-Poly1305 em todos os tamanhos, mas o
+AES-256-GCM só em 64 B.
+
+329
+00:28:44,302 --> 00:28:50,284
+E identificamos os dois limites: o custo fixo por pacote,
+porque H depende do IV, que é inerente ao modo; e o
+
+330
+00:28:50,284 --> 00:28:53,741
+keystream preso às portas vetoriais, que é da
+microarquitetura.
+
+331
+00:28:55,341 --> 00:28:57,570
+Três direções de trabalho futuro.
+
+332
+00:28:57,870 --> 00:29:01,992
+Primeira: sobrepor a inicialização e o cálculo das
+potências.
+
+333
+00:29:02,292 --> 00:29:07,319
+Depois de z zero, são duas cadeias independentes, que hoje
+rodam uma depois da outra.
+
+334
+00:29:07,619 --> 00:29:19,248
+Segunda: para pacotes médios, de 128 a 512 B, usar grupos de
+quatro blocos com só H¹ a H⁴, o que custaria 68 ciclos em
+
+335
+00:29:19,248 --> 00:29:20,332
+vez de 181.
+
+336
+00:29:20,632 --> 00:29:26,553
+Terceira, a mais importante: reduzir as uops vetoriais do
+keystream, que é o teto de tudo.
+
+337
+00:29:26,853 --> 00:29:34,225
+Por exemplo, usar VAES para juntar as duas AESENC de cada
+bloco, ou intercalar dois pacotes independentes.
+
+338
+00:29:35,825 --> 00:29:38,333
+Parte sete: perguntas para treinar.
+
+339
+00:29:38,633 --> 00:29:42,232
+Para cada uma, pause o vídeo e tente responder antes de
+ouvir.
+
+340
+00:29:43,832 --> 00:29:46,851
+Por que uma redução só para oito produtos está certa?
+
+341
+00:29:47,151 --> 00:29:54,025
+Porque reduzir módulo P é uma operação linear sobre o corpo
+de dois elementos: reduzir a soma é o mesmo que somar as
+
+342
+00:29:54,025 --> 00:29:54,558
+reduções.
+
+343
+00:29:54,858 --> 00:30:02,892
+Então somar os oito produtos de 256 bits e reduzir uma vez
+dá exatamente o mesmo resultado que reduzir cada um.
+
+344
+00:30:03,192 --> 00:30:06,013
+O mesmo vale para o termo do meio do Karatsuba.
+
+345
+00:30:06,313 --> 00:30:12,802
+E se perguntarem sobre a inversão de bytes e o deslocamento
+de um bit: é porque o GCM numera os bits ao contrário, e o
+
+346
+00:30:12,802 --> 00:30:16,321
+produto de dois valores refletidos sai deslocado de uma
+posição.
+
+347
+00:30:17,921 --> 00:30:21,868
+O decrypt da v3 escreve o texto claro antes de verificar a
+tag.
+
+348
+00:30:22,168 --> 00:30:23,585
+Isso é um problema?
+
+349
+00:30:23,885 --> 00:30:29,748
+Numa passada única, a tag só é conhecida no fim, então o
+texto claro vai sendo escrito durante o laço.
+
+350
+00:30:30,048 --> 00:30:36,050
+Mas, se a tag falhar, todos os bytes de saída são zerados
+antes de a função retornar menos um.
+
+351
+00:30:36,350 --> 00:30:39,624
+Quem chama nunca recebe texto claro não autenticado.
+
+352
+00:30:39,924 --> 00:30:44,638
+E no modo in-place, cada bloco é lido e autenticado antes de
+ser sobrescrito.
+
+353
+00:30:46,238 --> 00:30:48,746
+Por que a v3 não usa VAES?
+
+354
+00:30:49,046 --> 00:30:54,804
+As duas AESENC de cada bloco atuam sobre R1 e R2, que mudam
+a cada bloco.
+
+355
+00:30:55,104 --> 00:31:03,053
+Para juntá-las numa única instrução de 256 bits, seria
+preciso inserir e extrair metades de registrador a cada
+
+356
+00:31:03,053 --> 00:31:03,487
+bloco.
+
+357
+00:31:03,787 --> 00:31:11,020
+Como o laço é limitado por portas, a pergunta é se a uop
+economizada compensa as uops de inserção e extração.
+
+358
+00:31:11,320 --> 00:31:15,220
+Não medimos, então a resposta honesta é: está em aberto.
+
+359
+00:31:15,520 --> 00:31:21,697
+Outra opção seria processar dois pacotes em paralelo, um em
+cada metade, mas isso muda a interface.
+
+360
+00:31:23,297 --> 00:31:24,969
+O compilador importa?
+
+361
+00:31:25,269 --> 00:31:26,221
+Pouco.
+
+362
+00:31:26,521 --> 00:31:32,349
+O gcc com ó dois nem desenrola o laço interno da v3 e guarda
+acumuladores na pilha.
+
+363
+00:31:32,649 --> 00:31:39,302
+Mesmo assim, gcc ó dois, gcc ó três e clang ficam dentro de
+cerca de 3% um do outro.
+
+364
+00:31:39,602 --> 00:31:47,775
+A tabela mostra: em 16 KB, 0,79, 0,79 e 0,81.
+
+365
+00:31:48,075 --> 00:31:54,903
+A explicação é a mesma de sempre: a execução fora de ordem
+esconde as instruções extras, porque o gargalo são as portas
+
+366
+00:31:54,903 --> 00:31:56,968
+vetoriais, e não o controle do laço.
+
+367
+00:31:58,568 --> 00:32:01,610
+A v0 é segura contra canais laterais?
+
+368
+00:32:01,910 --> 00:32:02,804
+Não.
+
+369
+00:32:03,104 --> 00:32:07,667
+Ela usa S-box em tabela e desvios que dependem de dados
+secretos.
+
+370
+00:32:07,967 --> 00:32:10,591
+Ela existe só como oráculo de corretude.
+
+371
+00:32:10,891 --> 00:32:15,720
+As versões de um a três usam AES em hardware e máscaras no
+lugar de desvios.
+
+372
+00:32:16,020 --> 00:32:18,958
+E por que ter a v0, se já há vetores de teste?
+
+373
+00:32:19,258 --> 00:32:21,638
+Porque os nove vetores são pequenos.
+
+374
+00:32:21,938 --> 00:32:29,716
+A v0 permite comparar qualquer entrada: blocos parciais,
+dados associados longos, pacotes de 16 KB.
+
+375
+00:32:31,316 --> 00:32:33,290
+Mais algumas, rápidas.
+
+376
+00:32:33,590 --> 00:32:36,214
+Por que razões e não gigabits por segundo?
+
+377
+00:32:36,514 --> 00:32:40,287
+Porque as máquinas são diferentes, e a razão cancela o
+processador.
+
+378
+00:32:40,587 --> 00:32:42,340
+Por que ciclos e não tempo?
+
+379
+00:32:42,640 --> 00:32:45,264
+Porque ciclos não dependem da frequência.
+
+380
+00:32:45,564 --> 00:32:48,409
+Por que o AES-GCM só troca o IV?
+
+381
+00:32:48,709 --> 00:32:51,971
+Porque é o uso real: uma chave para muitos pacotes.
+
+382
+00:32:52,271 --> 00:32:55,800
+Trocar a chave custaria 317 ciclos.
+
+383
+00:32:56,100 --> 00:32:58,028
+E os dados associados?
+
+384
+00:32:58,328 --> 00:33:02,937
+Só medimos com dados associados vazios, e isso é uma
+ressalva do trabalho.
+
+385
+00:33:03,237 --> 00:33:04,409
+E o open?
+
+386
+00:33:04,709 --> 00:33:09,586
+Custa quase o mesmo que o seal, porque o GHASH lê o texto
+cifrado nos dois casos.
+
+387
+00:33:09,886 --> 00:33:11,917
+Por fim, os modelos erram?
+
+388
+00:33:12,217 --> 00:33:17,175
+Subestimam de 15 a 24%, porque são de microarquiteturas
+vizinhas.
+
+389
+00:33:17,475 --> 00:33:22,165
+Usamos o diagnóstico deles, porta ou dependência, e não o
+número absoluto.
+
+390
+00:33:23,765 --> 00:33:26,505
+Para fechar, os números para ter de cabeça.
+
+391
+00:33:26,805 --> 00:33:31,948
+A v3 faz 0,79 ciclos por byte em 16 KB.
+
+392
+00:33:32,248 --> 00:33:37,879
+O AES-256-GCM faz 0,64.
+
+393
+00:33:38,179 --> 00:33:41,430
+E o keystream sozinho, 0,62.
+
+394
+00:33:41,730 --> 00:33:49,462
+O custo do GHASH acima do keystream caiu de 1,74 para 0,37 e
+depois para 0,17.
+
+395
+00:33:49,762 --> 00:33:55,730
+O custo fixo de inicialização e potências é de 369 ciclos
+por pacote.
+
+396
+00:33:56,030 --> 00:34:01,231
+O limite são as portas vetoriais 0, 1 e 5, e não a cadeia da
+FSM.
+
+397
+00:34:01,531 --> 00:34:07,510
+E a premissa de que o SNOW-V é mais rápido que o AES-CTR não
+vale nesta CPU.
+
+398
+00:34:07,810 --> 00:34:09,459
+Boa apresentação!
+

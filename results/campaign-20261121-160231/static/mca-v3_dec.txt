@@ -1,0 +1,1529 @@
+# mca.sh — 2026-11-21T16:03:22-03:00
+# fonte     : versions/v3/snowv_gcm_v3.c
+# compilador: gcc (GCC) 16.2.1 20260810
+# CFLAGS    : -O2 -DMCA_MARKERS -O3 -maes -mpclmul -mavx2 -mvpclmulqdq -Iinclude -Isupport -Ianalysis
+# llvm-mca  : LLVM version 23.1.3 -mtriple=x86_64-unknown-linux-gnu -mcpu=alderlake -timeline -timeline-max-iterations=3 -bottleneck-analysis -resource-pressure
+# regiões   : v3_dec
+# RESSALVA  : LLVM não tem modelo do Redwood Cove (Core Ultra 5 125H, Meteor Lake).
+#             -mcpu=alderlake; alderlake (Golden Cove) é a aproximação mais próxima e
+#             -mcpu=meteorlake usa o mesmo modelo no LLVM 23. Números indicativos.
+
+
+[0] Code Region - v3_dec
+
+Iterations:        100
+Instructions:      30700
+Total Cycles:      8818
+Total uOps:        36800
+
+Dispatch Width:    6
+uOps Per Cycle:    4.17
+IPC:               3.48
+Block RThroughput: 61.3
+
+
+Cycles with backend pressure increase [ 92.42% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 87.83% ]
+  - ADLPPort00  [ 84.95% ]
+  - ADLPPort01  [ 86.65% ]
+  - ADLPPort02  [ 0.58% ]
+  - ADLPPort03  [ 0.58% ]
+  - ADLPPort04  [ 2.26% ]
+  - ADLPPort05  [ 87.25% ]
+  - ADLPPort07  [ 2.26% ]
+  - ADLPPort08  [ 2.26% ]
+  - ADLPPort09  [ 2.26% ]
+  - ADLPPort10  [ 0.58% ]
+  Data Dependencies:      [ 71.01% ]
+  - Register Dependencies [ 71.01% ]
+  - Memory Dependencies   [ 0.00% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 291.  vpxor	%xmm3, %xmm4, %xmm4
+ |
+ |    < loop carried > 
+ |
+ |      0.    vmovdqu	-128(%r8,%rax), %ymm6
+ |      1.    vmovdqa	%xmm3, %xmm0
+ |      2.    vpalignr	$6, %ymm13, %ymm10, %ymm7
+ |      3.    vmovdqa	%xmm10, %xmm11
+ |      4.    vpsraw	$15, %ymm13, %ymm3
+ |      5.    vpand	416(%rsp), %ymm3, %ymm3
+ |      6.    vpshufb	352(%rsp), %ymm6, %ymm1
+ |      7.    vpxor	%ymm1, %ymm0, %ymm0
+ |      8.    vmovdqa	832(%rsp), %ymm1
+ |      9.    vpshufd	$78, %ymm0, %ymm2
+ |      10.   vpclmulqdq	$0, %ymm1, %ymm0, %ymm6
+ |      11.   vpclmulqdq	$17, %ymm1, %ymm0, %ymm5
+ |      12.   vpxor	%ymm2, %ymm0, %ymm0
+ |      13.   vpsllw	$15, %ymm10, %ymm2
+ |      14.   vmovdqa	%xmm13, %xmm1
+ |      15.   vpclmulqdq	$0, 960(%rsp), %ymm0, %ymm4
+ |      16.   vpsllw	$1, %ymm13, %ymm0
+ |      17.   vpsignw	%ymm2, %ymm15, %ymm2
+ |      18.   vpxor	%xmm1, %xmm14, %xmm1
+ |      19.   vpaddd	%xmm1, %xmm9, %xmm1
+ +----> 20.   vpshufb	.LC8(%rip), %xmm1, %xmm1          ## RESOURCE interference:  ADLPPort01 [ probability: 48% ]
+ |      21.   vmovdqa	%ymm6, 256(%rsp)
+ |      22.   vpsrlw	$1, %ymm10, %ymm6
+ |      23.   vmovdqa	%ymm5, 224(%rsp)
+ |      24.   vpxor	%ymm6, %ymm0, %ymm0
+ +----> 25.   vextracti128	$1, %ymm10, %xmm5         ## RESOURCE interference:  ADLPPort05 [ probability: 48% ]
+ |      26.   vmovdqa	336(%rsp), %xmm6
+ |      27.   vmovdqa	%ymm4, 192(%rsp)
+ +----> 28.   vpermq	$78, %ymm13, %ymm4                ## RESOURCE interference:  ADLPPort05 [ probability: 98% ]
+ |      29.   vpalignr	$2, %ymm13, %ymm10, %ymm13
+ |      30.   vpaddd	336(%rsp), %xmm5, %xmm5
+ |      31.   vpblendd	$15, %ymm13, %ymm7, %ymm13
+ +----> 32.   vpxor	%ymm4, %ymm0, %ymm0               ## REGISTER dependency:  %ymm4
+ +----> 33.   vaesenc	%xmm12, %xmm9, %xmm7              ## RESOURCE interference:  ADLPPort01 [ probability: 96% ]
+ |      34.   vpxor	%ymm2, %ymm13, %ymm2
+ |      35.   vpsraw	$15, %ymm10, %ymm4
+ +----> 36.   vaesenc	%xmm12, %xmm6, %xmm6              ## RESOURCE interference:  ADLPPort00 [ probability: 48% ]
+ |      37.   vpxor	%ymm2, %ymm3, %ymm3
+ |      38.   vpsllw	$1, %ymm10, %ymm2
+ |      39.   vpxor	%xmm7, %xmm11, %xmm7
+ |      40.   vpxor	%ymm0, %ymm3, %ymm3
+ |      41.   vpermq	$78, %ymm10, %ymm0
+ |      42.   vpaddd	%xmm6, %xmm7, %xmm7
+ |      43.   vpalignr	$6, %ymm10, %ymm3, %ymm14
+ |      44.   vpsllw	$15, %ymm3, %ymm8
+ |      45.   vpxor	%xmm5, %xmm9, %xmm5
+ |      46.   vextracti128	$1, %ymm3, 384(%rsp)
+ |      47.   vpalignr	$2, %ymm10, %ymm3, %ymm10
+ |      48.   vpsrlw	$1, %ymm3, %ymm13
+ |      49.   vpsignw	%ymm8, %ymm15, %ymm8
+ |      50.   vpand	416(%rsp), %ymm4, %ymm4
+ |      51.   vpblendd	$15, %ymm10, %ymm14, %ymm10
+ |      52.   vpxor	%ymm2, %ymm13, %ymm2
+ |      53.   vpxor	%ymm10, %ymm8, %ymm8
+ |      54.   vpxor	%ymm0, %ymm2, %ymm2
+ |      55.   vpshufb	.LC8(%rip), %xmm7, %xmm14
+ |      56.   vpxor	%ymm4, %ymm8, %ymm4
+ |      57.   vmovdqa	%xmm3, %xmm7
+ |      58.   vpermq	$78, %ymm3, %ymm8
+ |      59.   vpxor	%ymm2, %ymm4, %ymm0
+ |      60.   vaesenc	%xmm12, %xmm1, %xmm4
+ +----> 61.   vaesenc	%xmm12, %xmm6, %xmm2              ## REGISTER dependency:  %xmm6
+ |      62.   vpalignr	$6, %ymm3, %ymm0, %ymm10
+ |      63.   vpsllw	$1, %ymm0, %ymm13
+ |      64.   vpxor	%xmm7, %xmm2, %xmm2
+ |      65.   vmovdqa	%xmm0, 336(%rsp)
+ +----> 66.   vpaddd	384(%rsp), %xmm1, %xmm1           ## RESOURCE interference:  ADLPPort00 [ probability: 51% ]
+ |      67.   vpaddd	%xmm4, %xmm2, %xmm2
+ |      68.   vextracti128	$1, %ymm0, 384(%rsp)
+ |      69.   vpshufb	.LC8(%rip), %xmm2, %xmm2
+ |      70.   vpxor	%xmm1, %xmm6, %xmm6
+ |      71.   vinserti128	$1, %xmm6, %ymm5, %ymm5
+ |      72.   vpxor	-128(%r8,%rax), %ymm5, %ymm5
+ |      73.   vmovdqa	864(%rsp), %ymm6
+ |      74.   vmovdqu	%ymm5, -128(%rbx,%rax)
+ |      75.   vmovdqu	-96(%r8,%rax), %ymm1
+ +----> 76.   vpshufb	352(%rsp), %ymm1, %ymm1           ## RESOURCE interference:  ADLPPort05 [ probability: 49% ]
+ |      77.   vpclmulqdq	$0, %ymm6, %ymm1, %ymm11
+ |      78.   vpshufd	$78, %ymm1, %ymm5
+ |      79.   vpclmulqdq	$17, %ymm6, %ymm1, %ymm9
+ +----> 80.   vpxor	%ymm1, %ymm5, %ymm5               ## REGISTER dependency:  %ymm1
+ |      81.   vpsllw	$15, %ymm0, %ymm6
+ |      82.   vpclmulqdq	$0, 992(%rsp), %ymm5, %ymm1
+ |      83.   vpsignw	%ymm6, %ymm15, %ymm6
+ +----> 84.   vpsrlw	$1, %ymm0, %ymm5                  ## RESOURCE interference:  ADLPPort01 [ probability: 97% ]
+ |      85.   vmovdqa	%ymm11, 160(%rsp)
+ |      86.   vpermq	$78, %ymm0, %ymm11
+ |      87.   vmovdqa	%ymm9, 128(%rsp)
+ |      88.   vpsllw	$1, %ymm3, %ymm9
+ |      89.   vmovdqa	%ymm1, 96(%rsp)
+ |      90.   vpsraw	$15, %ymm3, %ymm1
+ +----> 91.   vpxor	%ymm5, %ymm9, %ymm5               ## REGISTER dependency:  %ymm5
+ |      92.   vpand	416(%rsp), %ymm1, %ymm1
+ |      93.   vpalignr	$2, %ymm3, %ymm0, %ymm3
+ |      94.   vpsraw	$15, %ymm0, %ymm9
+ +----> 95.   vpxor	%ymm5, %ymm8, %ymm5               ## REGISTER dependency:  %ymm5
+ +----> 96.   vpand	416(%rsp), %ymm9, %ymm9           ## RESOURCE interference:  ADLPPort01 [ probability: 98% ]
+ |      97.   vpblendd	$15, %ymm3, %ymm10, %ymm3
+ |      98.   vpxor	%ymm6, %ymm3, %ymm3
+ +----> 99.   vaesenc	%xmm12, %xmm4, %xmm6              ## RESOURCE interference:  ADLPPort01 [ probability: 1% ]
+ |      100.  vpxor	336(%rsp), %xmm6, %xmm6
+ |      101.  vpxor	%ymm3, %ymm1, %ymm1
+ |      102.  vpxor	%ymm5, %ymm1, %ymm1
+ +----> 103.  vaesenc	%xmm12, %xmm14, %xmm5             ## RESOURCE interference:  ADLPPort01 [ probability: 1% ]
+ |      104.  vpalignr	$6, %ymm0, %ymm1, %ymm3
+ |      105.  vpaddd	%xmm5, %xmm6, %xmm6
+ |      106.  vextracti128	$1, %ymm1, %xmm8
+ |      107.  vpalignr	$2, %ymm0, %ymm1, %ymm0
+ |      108.  vpsllw	$15, %ymm1, %ymm10
+ |      109.  vpaddd	%xmm2, %xmm8, %xmm8
+ |      110.  vpsrlw	$1, %ymm1, %ymm7
+ |      111.  vpsignw	%ymm10, %ymm15, %ymm10
+ |      112.  vpblendd	$15, %ymm0, %ymm3, %ymm3
+ |      113.  vpxor	%ymm7, %ymm13, %ymm7
+ |      114.  vpxor	%ymm3, %ymm10, %ymm3
+ |      115.  vaesenc	%xmm12, %xmm5, %xmm10
+ |      116.  vpxor	%ymm3, %ymm9, %ymm3
+ |      117.  vpxor	%ymm7, %ymm11, %ymm7
+ |      118.  vpxor	%xmm5, %xmm8, %xmm5
+ |      119.  vpshufb	.LC8(%rip), %xmm6, %xmm13
+ |      120.  vpsllw	$1, %ymm1, %ymm8
+ |      121.  vpxor	%ymm7, %ymm3, %ymm0
+ |      122.  vaesenc	%xmm12, %xmm2, %xmm3
+ |      123.  vpalignr	$6, %ymm1, %ymm0, %ymm9
+ |      124.  vmovdqa	%xmm1, %xmm7
+ +----> 125.  vpaddd	384(%rsp), %xmm14, %xmm6          ## RESOURCE interference:  ADLPPort01 [ probability: 1% ]
+ |      126.  vpxor	%xmm6, %xmm4, %xmm4
+ |      127.  vpermq	$78, %ymm1, %ymm6
+ |      128.  vinserti128	$1, %xmm5, %ymm4, %ymm4
+ |      129.  vpxor	-96(%r8,%rax), %ymm4, %ymm2
+ |      130.  vmovdqa	896(%rsp), %ymm5
+ |      131.  vmovdqa	%xmm13, 336(%rsp)
+ |      132.  vmovdqa	%xmm0, 288(%rsp)
+ |      133.  vpermq	$78, %ymm0, %ymm13
+ |      134.  vextracti128	$1, %ymm0, 320(%rsp)
+ |      135.  vmovdqu	%ymm2, -96(%rbx,%rax)
+ |      136.  vmovdqu	-64(%r8,%rax), %ymm2
+ +----> 137.  vpshufb	352(%rsp), %ymm2, %ymm2           ## RESOURCE interference:  ADLPPort05 [ probability: 97% ]
+ |      138.  vpclmulqdq	$0, %ymm5, %ymm2, %ymm11
+ |      139.  vpshufd	$78, %ymm2, %ymm4
+ |      140.  vpclmulqdq	$17, %ymm5, %ymm2, %ymm14
+ |      141.  vpxor	%ymm2, %ymm4, %ymm4
+ |      142.  vpsraw	$15, %ymm1, %ymm5
+ |      143.  vpand	416(%rsp), %ymm5, %ymm5
+ |      144.  vpclmulqdq	$0, 1024(%rsp), %ymm4, %ymm2
+ |      145.  vpalignr	$2, %ymm1, %ymm0, %ymm1
+ |      146.  vpsllw	$15, %ymm0, %ymm4
+ |      147.  vpsignw	%ymm4, %ymm15, %ymm4
+ |      148.  vpblendd	$15, %ymm1, %ymm9, %ymm1
+ |      149.  vpxor	%ymm4, %ymm1, %ymm1
+ |      150.  vpsraw	$15, %ymm0, %ymm9
+ |      151.  vmovdqa	336(%rsp), %xmm4
+ |      152.  vpand	416(%rsp), %ymm9, %ymm9
+ |      153.  vpxor	%ymm1, %ymm5, %ymm5
+ +----> 154.  vaesenc	%xmm12, %xmm4, %xmm4              ## RESOURCE interference:  ADLPPort01 [ probability: 48% ]
+ |      155.  vmovdqa	%ymm14, 64(%rsp)
+ |      156.  vpsllw	$1, %ymm0, %ymm14
+ |      157.  vmovdqa	%ymm2, 32(%rsp)
+ |      158.  vpsrlw	$1, %ymm0, %ymm2
+ |      159.  vpxor	%ymm2, %ymm8, %ymm2
+ |      160.  vpxor	%ymm6, %ymm2, %ymm2
+ |      161.  vaesenc	%xmm12, %xmm3, %xmm6
+ |      162.  vpxor	288(%rsp), %xmm6, %xmm6
+ |      163.  vpxor	%ymm2, %ymm5, %ymm5
+ |      164.  vpxor	%xmm7, %xmm10, %xmm2
+ |      165.  vpaddd	%xmm3, %xmm2, %xmm2
+ |      166.  vpalignr	$6, %ymm0, %ymm5, %ymm1
+ |      167.  vextracti128	$1, %ymm5, %xmm8
+ |      168.  vpalignr	$2, %ymm0, %ymm5, %ymm0
+ |      169.  vpsrlw	$1, %ymm5, %ymm7
+ |      170.  vpaddd	%xmm4, %xmm6, %xmm6
+ |      171.  vpblendd	$15, %ymm0, %ymm1, %ymm1
+ |      172.  vpsllw	$15, %ymm5, %ymm10
+ |      173.  vpxor	%ymm7, %ymm14, %ymm7
+ |      174.  vaesenc	%xmm12, %xmm4, %xmm14
+ |      175.  vpsignw	%ymm10, %ymm15, %ymm10
+ |      176.  vpxor	%ymm7, %ymm13, %ymm7
+ |      177.  vpshufb	.LC8(%rip), %xmm2, %xmm2
+ |      178.  vpxor	%ymm1, %ymm10, %ymm1
+ |      179.  vpermq	$78, %ymm5, %ymm10
+ |      180.  vaesenc	%xmm12, %xmm2, %xmm0
+ |      181.  vpaddd	%xmm2, %xmm8, %xmm8
+ |      182.  vpxor	%ymm1, %ymm9, %ymm1
+ |      183.  vmovdqa	%xmm0, 384(%rsp)
+ +----> 184.  vpxor	%xmm4, %xmm8, %xmm4               ## REGISTER dependency:  %xmm4
+ |      185.  vpxor	%ymm7, %ymm1, %ymm1
+ |      186.  vmovdqa	320(%rsp), %xmm0
+ |      187.  vpaddd	336(%rsp), %xmm0, %xmm0
+ |      188.  vpsraw	$15, %ymm5, %ymm7
+ |      189.  vpshufb	.LC8(%rip), %xmm6, %xmm9
+ |      190.  vmovdqa	%xmm9, 288(%rsp)
+ |      191.  vpsllw	$15, %ymm1, %ymm8
+ |      192.  vmovdqa	%xmm5, %xmm9
+ |      193.  vpxor	%xmm0, %xmm3, %xmm3
+ |      194.  vpsignw	%ymm8, %ymm15, %ymm8
+ +----> 195.  vinserti128	$1, %xmm4, %ymm3, %ymm3   ## REGISTER dependency:  %xmm4
+ |      196.  vpxor	-64(%r8,%rax), %ymm3, %ymm0
+ |      197.  vmovdqu	%ymm0, -64(%rbx,%rax)
+ |      198.  vmovdqu	-32(%r8,%rax), %ymm3
+ |      199.  vpshufb	352(%rsp), %ymm3, %ymm2
+ |      200.  vmovdqa	928(%rsp), %ymm3
+ |      201.  vpshufd	$78, %ymm2, %ymm0
+ |      202.  vpclmulqdq	$0, %ymm3, %ymm2, %ymm4
+ |      203.  vpxor	%ymm2, %ymm0, %ymm0
+ |      204.  vpclmulqdq	$0, 1056(%rsp), %ymm0, %ymm0
+ +----> 205.  vpclmulqdq	$17, %ymm3, %ymm2, %ymm3          ## RESOURCE interference:  ADLPPort05 [ probability: 98% ]
+ |      206.  vpxor	64(%rsp), %ymm3, %ymm3
+ |      207.  vpxor	%ymm4, %ymm11, %ymm4
+ |      208.  vmovdqa	160(%rsp), %ymm11
+ |      209.  vpxor	256(%rsp), %ymm11, %ymm6
+ |      210.  vmovdqa	128(%rsp), %ymm11
+ |      211.  vpxor	%ymm6, %ymm4, %ymm4
+ |      212.  vpxor	224(%rsp), %ymm11, %ymm6
+ +----> 213.  vpxor	32(%rsp), %ymm0, %ymm2            ## RESOURCE interference:  ADLPPort05 [ probability: 49% ]
+ |      214.  vmovdqa	%xmm1, 336(%rsp)
+ +----> 215.  vpand	416(%rsp), %ymm7, %ymm7           ## RESOURCE interference:  ADLPPort01 [ probability: 48% ]
+ |      216.  vmovdqa	96(%rsp), %ymm11
+ |      217.  vextracti128	$1, %ymm1, 256(%rsp)
+ +----> 218.  vpxor	192(%rsp), %ymm11, %ymm0          ## RESOURCE interference:  ADLPPort05 [ probability: 49% ]
+ +----> 219.  vpsllw	$1, %ymm5, %ymm11                 ## RESOURCE interference:  ADLPPort01 [ probability: 48% ]
+ |      220.  vpxor	%ymm6, %ymm3, %ymm3
+ +----> 221.  vpsrlw	$1, %ymm1, %ymm6                  ## RESOURCE interference:  ADLPPort00 [ probability: 49% ]
+ |      222.  vpxor	%ymm0, %ymm2, %ymm2
+ |      223.  vpalignr	$6, %ymm5, %ymm1, %ymm0
+ |      224.  vpxor	%ymm6, %ymm11, %ymm6
+ |      225.  vpalignr	$2, %ymm5, %ymm1, %ymm5
+ |      226.  vpxor	%ymm6, %ymm10, %ymm6
+ |      227.  vpermq	$78, %ymm1, %ymm11
+ |      228.  vpblendd	$15, %ymm5, %ymm0, %ymm0
+ |      229.  vmovdqa	288(%rsp), %xmm5
+ |      230.  vpxor	%ymm0, %ymm8, %ymm0
+ |      231.  vpxor	%ymm7, %ymm0, %ymm0
+ +----> 232.  vaesenc	%xmm12, %xmm5, %xmm7              ## RESOURCE interference:  ADLPPort00 [ probability: 49% ]
+ |      233.  vpxor	%xmm9, %xmm14, %xmm5
+ |      234.  vpsllw	$1, %ymm1, %ymm14
+ |      235.  vpxor	%ymm6, %ymm0, %ymm13
+ |      236.  vmovdqa	384(%rsp), %xmm6
+ |      237.  vpaddd	384(%rsp), %xmm5, %xmm5
+ |      238.  vpsraw	$15, %ymm1, %ymm9
+ |      239.  vpsllw	$15, %ymm13, %ymm10
+ |      240.  vpand	416(%rsp), %ymm9, %ymm9
+ |      241.  vextracti128	$1, %ymm13, 224(%rsp)
+ +----> 242.  vaesenc	%xmm12, %xmm6, %xmm8              ## RESOURCE interference:  ADLPPort00 [ probability: 50% ]
+ |      243.  vpalignr	$6, %ymm1, %ymm13, %ymm6
+ +----> 244.  vpxor	336(%rsp), %xmm8, %xmm8           ## RESOURCE interference:  ADLPPort00 [ probability: 50% ]
+ |      245.  vpalignr	$2, %ymm1, %ymm13, %ymm1
+ |      246.  vpsignw	%ymm10, %ymm15, %ymm10
+ |      247.  vpshufb	.LC8(%rip), %xmm5, %xmm5
+ |      248.  vpsrlw	$1, %ymm13, %ymm0
+ |      249.  vpblendd	$15, %ymm1, %ymm6, %ymm6
+ |      250.  vpaddd	%xmm7, %xmm8, %xmm8
+ |      251.  vpxor	%ymm6, %ymm10, %ymm6
+ |      252.  vpxor	%ymm0, %ymm14, %ymm0
+ |      253.  vpshufb	.LC8(%rip), %xmm8, %xmm1
+ |      254.  vpxor	%ymm6, %ymm9, %ymm6
+ |      255.  vpxor	%ymm0, %ymm11, %ymm0
+ |      256.  vaesenc	%xmm12, %xmm7, %xmm14
+ |      257.  vmovdqa	%xmm1, 336(%rsp)
+ |      258.  vpxor	%ymm0, %ymm6, %ymm10
+ |      259.  vaesenc	%xmm12, %xmm5, %xmm9
+ |      260.  vmovdqa	256(%rsp), %xmm1
+ +----> 261.  vpaddd	288(%rsp), %xmm1, %xmm0           ## RESOURCE interference:  ADLPPort00 [ probability: 49% ]
+ |      262.  vpaddd	224(%rsp), %xmm5, %xmm1
+ |      263.  vpxor	384(%rsp), %xmm0, %xmm0
+ |      264.  vpxor	%xmm1, %xmm7, %xmm7
+ |      265.  vextracti128	$1, %ymm2, %xmm1
+ |      266.  vinserti128	$1, %xmm7, %ymm0, %ymm0
+ |      267.  vpxor	-32(%r8,%rax), %ymm0, %ymm0
+ |      268.  vpxor	%xmm2, %xmm1, %xmm1
+ |      269.  vmovdqu	%ymm0, -32(%rbx,%rax)
+ +----> 270.  vextracti128	$1, %ymm4, %xmm0          ## RESOURCE interference:  ADLPPort05 [ probability: 48% ]
+ |      271.  vpxor	%xmm4, %xmm0, %xmm0
+ |      272.  vextracti128	$1, %ymm3, %xmm4
+ |      273.  vpxor	%xmm3, %xmm4, %xmm3
+ |      274.  vpxor	%xmm3, %xmm0, %xmm2
+ |      275.  vpxor	%xmm2, %xmm1, %xmm1
+ |      276.  vpslldq	$8, %xmm1, %xmm2
+ |      277.  vpsrldq	$8, %xmm1, %xmm1
+ |      278.  vpxor	%xmm2, %xmm0, %xmm0
+ |      279.  vpxor	%xmm1, %xmm3, %xmm2
+ |      280.  vpsrld	$31, %xmm0, %xmm4
+ |      281.  vpslld	$1, %xmm0, %xmm3
+ |      282.  vpslldq	$4, %xmm4, %xmm0
+ |      283.  vpsrldq	$12, %xmm4, %xmm7
+ |      284.  vpor	%xmm3, %xmm0, %xmm0
+ |      285.  vpsrld	$31, %xmm2, %xmm1
+ |      286.  vpslld	$30, %xmm0, %xmm5
+ |      287.  vpslld	$31, %xmm0, %xmm4
+ |      288.  vpslld	$25, %xmm0, %xmm3
+ |      289.  vpslld	$1, %xmm2, %xmm2
+ |      290.  vpxor	%xmm5, %xmm4, %xmm4
+ |      291.  vpxor	%xmm3, %xmm4, %xmm4
+ |      292.  vpslldq	$4, %xmm1, %xmm1
+ |      293.  vpsrldq	$4, %xmm4, %xmm3
+ |      294.  vpslldq	$12, %xmm4, %xmm4
+ |      295.  vpor	%xmm2, %xmm1, %xmm1
+ |      296.  vpxor	%xmm4, %xmm0, %xmm0
+ |      297.  vpor	%xmm7, %xmm1, %xmm1
+ |      298.  vpsrld	$2, %xmm0, %xmm6
+ |      299.  vpsrld	$7, %xmm0, %xmm5
+ |      300.  vpsrld	$1, %xmm0, %xmm4
+ |      301.  vpxor	%xmm5, %xmm3, %xmm3
+ |      302.  vpxor	%xmm6, %xmm4, %xmm4
+ |      303.  vpxor	%xmm0, %xmm3, %xmm3
+ |      304.  vpxor	%xmm4, %xmm1, %xmm1
+ |      305.  vpxor	%xmm3, %xmm1, %xmm0
+ |      306.  vmovdqa	%xmm0, %xmm3
+ |
+ |    < loop carried > 
+ |
+ +----> 6.    vpshufb	352(%rsp), %ymm6, %ymm1           ## RESOURCE interference:  ADLPPort05 [ probability: 50% ]
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      8     0.33    *                   vmovdqu	-128(%r8,%rax), %ymm6
+ 0      1     0.00                        vmovdqa	%xmm3, %xmm0
+ 1      1     1.00                        vpalignr	$6, %ymm13, %ymm10, %ymm7
+ 0      1     0.00                        vmovdqa	%xmm10, %xmm11
+ 1      1     0.50                        vpsraw	$15, %ymm13, %ymm3
+ 2      9     0.33    *                   vpand	416(%rsp), %ymm3, %ymm3
+ 2      9     0.50    *                   vpshufb	352(%rsp), %ymm6, %ymm1
+ 1      1     0.33                        vpxor	%ymm1, %ymm0, %ymm0
+ 1      8     0.33    *                   vmovdqa	832(%rsp), %ymm1
+ 1      1     0.50                        vpshufd	$78, %ymm0, %ymm2
+ 1      3     1.00                        vpclmulqdq	$0, %ymm1, %ymm0, %ymm6
+ 1      3     1.00                        vpclmulqdq	$17, %ymm1, %ymm0, %ymm5
+ 1      1     0.33                        vpxor	%ymm2, %ymm0, %ymm0
+ 1      1     0.50                        vpsllw	$15, %ymm10, %ymm2
+ 0      1     0.00                        vmovdqa	%xmm13, %xmm1
+ 2      11    1.00    *                   vpclmulqdq	$0, 960(%rsp), %ymm0, %ymm4
+ 1      1     0.50                        vpsllw	$1, %ymm13, %ymm0
+ 1      1     0.50                        vpsignw	%ymm2, %ymm15, %ymm2
+ 1      1     0.33                        vpxor	%xmm1, %xmm14, %xmm1
+ 1      1     0.33                        vpaddd	%xmm1, %xmm9, %xmm1
+ 2      8     0.50    *                   vpshufb	.LC8(%rip), %xmm1, %xmm1
+ 2      12    0.50           *            vmovdqa	%ymm6, 256(%rsp)
+ 1      1     0.50                        vpsrlw	$1, %ymm10, %ymm6
+ 2      12    0.50           *            vmovdqa	%ymm5, 224(%rsp)
+ 1      1     0.33                        vpxor	%ymm6, %ymm0, %ymm0
+ 1      3     1.00                        vextracti128	$1, %ymm10, %xmm5
+ 1      7     0.33    *                   vmovdqa	336(%rsp), %xmm6
+ 2      12    0.50           *            vmovdqa	%ymm4, 192(%rsp)
+ 1      3     1.00                        vpermq	$78, %ymm13, %ymm4
+ 1      1     1.00                        vpalignr	$2, %ymm13, %ymm10, %ymm13
+ 2      8     0.33    *                   vpaddd	336(%rsp), %xmm5, %xmm5
+ 1      1     0.33                        vpblendd	$15, %ymm13, %ymm7, %ymm13
+ 1      1     0.33                        vpxor	%ymm4, %ymm0, %ymm0
+ 1      5     0.50                        vaesenc	%xmm12, %xmm9, %xmm7
+ 1      1     0.33                        vpxor	%ymm2, %ymm13, %ymm2
+ 1      1     0.50                        vpsraw	$15, %ymm10, %ymm4
+ 1      5     0.50                        vaesenc	%xmm12, %xmm6, %xmm6
+ 1      1     0.33                        vpxor	%ymm2, %ymm3, %ymm3
+ 1      1     0.50                        vpsllw	$1, %ymm10, %ymm2
+ 1      1     0.33                        vpxor	%xmm7, %xmm11, %xmm7
+ 1      1     0.33                        vpxor	%ymm0, %ymm3, %ymm3
+ 1      3     1.00                        vpermq	$78, %ymm10, %ymm0
+ 1      1     0.33                        vpaddd	%xmm6, %xmm7, %xmm7
+ 1      1     1.00                        vpalignr	$6, %ymm10, %ymm3, %ymm14
+ 1      1     0.50                        vpsllw	$15, %ymm3, %ymm8
+ 1      1     0.33                        vpxor	%xmm5, %xmm9, %xmm5
+ 2      12    0.50           *            vextracti128	$1, %ymm3, 384(%rsp)
+ 1      1     1.00                        vpalignr	$2, %ymm10, %ymm3, %ymm10
+ 1      1     0.50                        vpsrlw	$1, %ymm3, %ymm13
+ 1      1     0.50                        vpsignw	%ymm8, %ymm15, %ymm8
+ 2      9     0.33    *                   vpand	416(%rsp), %ymm4, %ymm4
+ 1      1     0.33                        vpblendd	$15, %ymm10, %ymm14, %ymm10
+ 1      1     0.33                        vpxor	%ymm2, %ymm13, %ymm2
+ 1      1     0.33                        vpxor	%ymm10, %ymm8, %ymm8
+ 1      1     0.33                        vpxor	%ymm0, %ymm2, %ymm2
+ 2      8     0.50    *                   vpshufb	.LC8(%rip), %xmm7, %xmm14
+ 1      1     0.33                        vpxor	%ymm4, %ymm8, %ymm4
+ 0      1     0.00                        vmovdqa	%xmm3, %xmm7
+ 1      3     1.00                        vpermq	$78, %ymm3, %ymm8
+ 1      1     0.33                        vpxor	%ymm2, %ymm4, %ymm0
+ 1      5     0.50                        vaesenc	%xmm12, %xmm1, %xmm4
+ 1      5     0.50                        vaesenc	%xmm12, %xmm6, %xmm2
+ 1      1     1.00                        vpalignr	$6, %ymm3, %ymm0, %ymm10
+ 1      1     0.50                        vpsllw	$1, %ymm0, %ymm13
+ 1      1     0.33                        vpxor	%xmm7, %xmm2, %xmm2
+ 2      12    0.50           *            vmovdqa	%xmm0, 336(%rsp)
+ 2      8     0.33    *                   vpaddd	384(%rsp), %xmm1, %xmm1
+ 1      1     0.33                        vpaddd	%xmm4, %xmm2, %xmm2
+ 2      12    0.50           *            vextracti128	$1, %ymm0, 384(%rsp)
+ 2      8     0.50    *                   vpshufb	.LC8(%rip), %xmm2, %xmm2
+ 1      1     0.33                        vpxor	%xmm1, %xmm6, %xmm6
+ 1      3     1.00                        vinserti128	$1, %xmm6, %ymm5, %ymm5
+ 2      9     0.33    *                   vpxor	-128(%r8,%rax), %ymm5, %ymm5
+ 1      8     0.33    *                   vmovdqa	864(%rsp), %ymm6
+ 2      12    0.50           *            vmovdqu	%ymm5, -128(%rbx,%rax)
+ 1      8     0.33    *                   vmovdqu	-96(%r8,%rax), %ymm1
+ 2      9     0.50    *                   vpshufb	352(%rsp), %ymm1, %ymm1
+ 1      3     1.00                        vpclmulqdq	$0, %ymm6, %ymm1, %ymm11
+ 1      1     0.50                        vpshufd	$78, %ymm1, %ymm5
+ 1      3     1.00                        vpclmulqdq	$17, %ymm6, %ymm1, %ymm9
+ 1      1     0.33                        vpxor	%ymm1, %ymm5, %ymm5
+ 1      1     0.50                        vpsllw	$15, %ymm0, %ymm6
+ 2      11    1.00    *                   vpclmulqdq	$0, 992(%rsp), %ymm5, %ymm1
+ 1      1     0.50                        vpsignw	%ymm6, %ymm15, %ymm6
+ 1      1     0.50                        vpsrlw	$1, %ymm0, %ymm5
+ 2      12    0.50           *            vmovdqa	%ymm11, 160(%rsp)
+ 1      3     1.00                        vpermq	$78, %ymm0, %ymm11
+ 2      12    0.50           *            vmovdqa	%ymm9, 128(%rsp)
+ 1      1     0.50                        vpsllw	$1, %ymm3, %ymm9
+ 2      12    0.50           *            vmovdqa	%ymm1, 96(%rsp)
+ 1      1     0.50                        vpsraw	$15, %ymm3, %ymm1
+ 1      1     0.33                        vpxor	%ymm5, %ymm9, %ymm5
+ 2      9     0.33    *                   vpand	416(%rsp), %ymm1, %ymm1
+ 1      1     1.00                        vpalignr	$2, %ymm3, %ymm0, %ymm3
+ 1      1     0.50                        vpsraw	$15, %ymm0, %ymm9
+ 1      1     0.33                        vpxor	%ymm5, %ymm8, %ymm5
+ 2      9     0.33    *                   vpand	416(%rsp), %ymm9, %ymm9
+ 1      1     0.33                        vpblendd	$15, %ymm3, %ymm10, %ymm3
+ 1      1     0.33                        vpxor	%ymm6, %ymm3, %ymm3
+ 1      5     0.50                        vaesenc	%xmm12, %xmm4, %xmm6
+ 2      8     0.33    *                   vpxor	336(%rsp), %xmm6, %xmm6
+ 1      1     0.33                        vpxor	%ymm3, %ymm1, %ymm1
+ 1      1     0.33                        vpxor	%ymm5, %ymm1, %ymm1
+ 1      5     0.50                        vaesenc	%xmm12, %xmm14, %xmm5
+ 1      1     1.00                        vpalignr	$6, %ymm0, %ymm1, %ymm3
+ 1      1     0.33                        vpaddd	%xmm5, %xmm6, %xmm6
+ 1      3     1.00                        vextracti128	$1, %ymm1, %xmm8
+ 1      1     1.00                        vpalignr	$2, %ymm0, %ymm1, %ymm0
+ 1      1     0.50                        vpsllw	$15, %ymm1, %ymm10
+ 1      1     0.33                        vpaddd	%xmm2, %xmm8, %xmm8
+ 1      1     0.50                        vpsrlw	$1, %ymm1, %ymm7
+ 1      1     0.50                        vpsignw	%ymm10, %ymm15, %ymm10
+ 1      1     0.33                        vpblendd	$15, %ymm0, %ymm3, %ymm3
+ 1      1     0.33                        vpxor	%ymm7, %ymm13, %ymm7
+ 1      1     0.33                        vpxor	%ymm3, %ymm10, %ymm3
+ 1      5     0.50                        vaesenc	%xmm12, %xmm5, %xmm10
+ 1      1     0.33                        vpxor	%ymm3, %ymm9, %ymm3
+ 1      1     0.33                        vpxor	%ymm7, %ymm11, %ymm7
+ 1      1     0.33                        vpxor	%xmm5, %xmm8, %xmm5
+ 2      8     0.50    *                   vpshufb	.LC8(%rip), %xmm6, %xmm13
+ 1      1     0.50                        vpsllw	$1, %ymm1, %ymm8
+ 1      1     0.33                        vpxor	%ymm7, %ymm3, %ymm0
+ 1      5     0.50                        vaesenc	%xmm12, %xmm2, %xmm3
+ 1      1     1.00                        vpalignr	$6, %ymm1, %ymm0, %ymm9
+ 0      1     0.00                        vmovdqa	%xmm1, %xmm7
+ 2      8     0.33    *                   vpaddd	384(%rsp), %xmm14, %xmm6
+ 1      1     0.33                        vpxor	%xmm6, %xmm4, %xmm4
+ 1      3     1.00                        vpermq	$78, %ymm1, %ymm6
+ 1      3     1.00                        vinserti128	$1, %xmm5, %ymm4, %ymm4
+ 2      9     0.33    *                   vpxor	-96(%r8,%rax), %ymm4, %ymm2
+ 1      8     0.33    *                   vmovdqa	896(%rsp), %ymm5
+ 2      12    0.50           *            vmovdqa	%xmm13, 336(%rsp)
+ 2      12    0.50           *            vmovdqa	%xmm0, 288(%rsp)
+ 1      3     1.00                        vpermq	$78, %ymm0, %ymm13
+ 2      12    0.50           *            vextracti128	$1, %ymm0, 320(%rsp)
+ 2      12    0.50           *            vmovdqu	%ymm2, -96(%rbx,%rax)
+ 1      8     0.33    *                   vmovdqu	-64(%r8,%rax), %ymm2
+ 2      9     0.50    *                   vpshufb	352(%rsp), %ymm2, %ymm2
+ 1      3     1.00                        vpclmulqdq	$0, %ymm5, %ymm2, %ymm11
+ 1      1     0.50                        vpshufd	$78, %ymm2, %ymm4
+ 1      3     1.00                        vpclmulqdq	$17, %ymm5, %ymm2, %ymm14
+ 1      1     0.33                        vpxor	%ymm2, %ymm4, %ymm4
+ 1      1     0.50                        vpsraw	$15, %ymm1, %ymm5
+ 2      9     0.33    *                   vpand	416(%rsp), %ymm5, %ymm5
+ 2      11    1.00    *                   vpclmulqdq	$0, 1024(%rsp), %ymm4, %ymm2
+ 1      1     1.00                        vpalignr	$2, %ymm1, %ymm0, %ymm1
+ 1      1     0.50                        vpsllw	$15, %ymm0, %ymm4
+ 1      1     0.50                        vpsignw	%ymm4, %ymm15, %ymm4
+ 1      1     0.33                        vpblendd	$15, %ymm1, %ymm9, %ymm1
+ 1      1     0.33                        vpxor	%ymm4, %ymm1, %ymm1
+ 1      1     0.50                        vpsraw	$15, %ymm0, %ymm9
+ 1      7     0.33    *                   vmovdqa	336(%rsp), %xmm4
+ 2      9     0.33    *                   vpand	416(%rsp), %ymm9, %ymm9
+ 1      1     0.33                        vpxor	%ymm1, %ymm5, %ymm5
+ 1      5     0.50                        vaesenc	%xmm12, %xmm4, %xmm4
+ 2      12    0.50           *            vmovdqa	%ymm14, 64(%rsp)
+ 1      1     0.50                        vpsllw	$1, %ymm0, %ymm14
+ 2      12    0.50           *            vmovdqa	%ymm2, 32(%rsp)
+ 1      1     0.50                        vpsrlw	$1, %ymm0, %ymm2
+ 1      1     0.33                        vpxor	%ymm2, %ymm8, %ymm2
+ 1      1     0.33                        vpxor	%ymm6, %ymm2, %ymm2
+ 1      5     0.50                        vaesenc	%xmm12, %xmm3, %xmm6
+ 2      8     0.33    *                   vpxor	288(%rsp), %xmm6, %xmm6
+ 1      1     0.33                        vpxor	%ymm2, %ymm5, %ymm5
+ 1      1     0.33                        vpxor	%xmm7, %xmm10, %xmm2
+ 1      1     0.33                        vpaddd	%xmm3, %xmm2, %xmm2
+ 1      1     1.00                        vpalignr	$6, %ymm0, %ymm5, %ymm1
+ 1      3     1.00                        vextracti128	$1, %ymm5, %xmm8
+ 1      1     1.00                        vpalignr	$2, %ymm0, %ymm5, %ymm0
+ 1      1     0.50                        vpsrlw	$1, %ymm5, %ymm7
+ 1      1     0.33                        vpaddd	%xmm4, %xmm6, %xmm6
+ 1      1     0.33                        vpblendd	$15, %ymm0, %ymm1, %ymm1
+ 1      1     0.50                        vpsllw	$15, %ymm5, %ymm10
+ 1      1     0.33                        vpxor	%ymm7, %ymm14, %ymm7
+ 1      5     0.50                        vaesenc	%xmm12, %xmm4, %xmm14
+ 1      1     0.50                        vpsignw	%ymm10, %ymm15, %ymm10
+ 1      1     0.33                        vpxor	%ymm7, %ymm13, %ymm7
+ 2      8     0.50    *                   vpshufb	.LC8(%rip), %xmm2, %xmm2
+ 1      1     0.33                        vpxor	%ymm1, %ymm10, %ymm1
+ 1      3     1.00                        vpermq	$78, %ymm5, %ymm10
+ 1      5     0.50                        vaesenc	%xmm12, %xmm2, %xmm0
+ 1      1     0.33                        vpaddd	%xmm2, %xmm8, %xmm8
+ 1      1     0.33                        vpxor	%ymm1, %ymm9, %ymm1
+ 2      12    0.50           *            vmovdqa	%xmm0, 384(%rsp)
+ 1      1     0.33                        vpxor	%xmm4, %xmm8, %xmm4
+ 1      1     0.33                        vpxor	%ymm7, %ymm1, %ymm1
+ 1      7     0.33    *                   vmovdqa	320(%rsp), %xmm0
+ 2      8     0.33    *                   vpaddd	336(%rsp), %xmm0, %xmm0
+ 1      1     0.50                        vpsraw	$15, %ymm5, %ymm7
+ 2      8     0.50    *                   vpshufb	.LC8(%rip), %xmm6, %xmm9
+ 2      12    0.50           *            vmovdqa	%xmm9, 288(%rsp)
+ 1      1     0.50                        vpsllw	$15, %ymm1, %ymm8
+ 0      1     0.00                        vmovdqa	%xmm5, %xmm9
+ 1      1     0.33                        vpxor	%xmm0, %xmm3, %xmm3
+ 1      1     0.50                        vpsignw	%ymm8, %ymm15, %ymm8
+ 1      3     1.00                        vinserti128	$1, %xmm4, %ymm3, %ymm3
+ 2      9     0.33    *                   vpxor	-64(%r8,%rax), %ymm3, %ymm0
+ 2      12    0.50           *            vmovdqu	%ymm0, -64(%rbx,%rax)
+ 1      8     0.33    *                   vmovdqu	-32(%r8,%rax), %ymm3
+ 2      9     0.50    *                   vpshufb	352(%rsp), %ymm3, %ymm2
+ 1      8     0.33    *                   vmovdqa	928(%rsp), %ymm3
+ 1      1     0.50                        vpshufd	$78, %ymm2, %ymm0
+ 1      3     1.00                        vpclmulqdq	$0, %ymm3, %ymm2, %ymm4
+ 1      1     0.33                        vpxor	%ymm2, %ymm0, %ymm0
+ 2      11    1.00    *                   vpclmulqdq	$0, 1056(%rsp), %ymm0, %ymm0
+ 1      3     1.00                        vpclmulqdq	$17, %ymm3, %ymm2, %ymm3
+ 2      9     0.33    *                   vpxor	64(%rsp), %ymm3, %ymm3
+ 1      1     0.33                        vpxor	%ymm4, %ymm11, %ymm4
+ 1      8     0.33    *                   vmovdqa	160(%rsp), %ymm11
+ 2      9     0.33    *                   vpxor	256(%rsp), %ymm11, %ymm6
+ 1      8     0.33    *                   vmovdqa	128(%rsp), %ymm11
+ 1      1     0.33                        vpxor	%ymm6, %ymm4, %ymm4
+ 2      9     0.33    *                   vpxor	224(%rsp), %ymm11, %ymm6
+ 2      9     0.33    *                   vpxor	32(%rsp), %ymm0, %ymm2
+ 2      12    0.50           *            vmovdqa	%xmm1, 336(%rsp)
+ 2      9     0.33    *                   vpand	416(%rsp), %ymm7, %ymm7
+ 1      8     0.33    *                   vmovdqa	96(%rsp), %ymm11
+ 2      12    0.50           *            vextracti128	$1, %ymm1, 256(%rsp)
+ 2      9     0.33    *                   vpxor	192(%rsp), %ymm11, %ymm0
+ 1      1     0.50                        vpsllw	$1, %ymm5, %ymm11
+ 1      1     0.33                        vpxor	%ymm6, %ymm3, %ymm3
+ 1      1     0.50                        vpsrlw	$1, %ymm1, %ymm6
+ 1      1     0.33                        vpxor	%ymm0, %ymm2, %ymm2
+ 1      1     1.00                        vpalignr	$6, %ymm5, %ymm1, %ymm0
+ 1      1     0.33                        vpxor	%ymm6, %ymm11, %ymm6
+ 1      1     1.00                        vpalignr	$2, %ymm5, %ymm1, %ymm5
+ 1      1     0.33                        vpxor	%ymm6, %ymm10, %ymm6
+ 1      3     1.00                        vpermq	$78, %ymm1, %ymm11
+ 1      1     0.33                        vpblendd	$15, %ymm5, %ymm0, %ymm0
+ 1      7     0.33    *                   vmovdqa	288(%rsp), %xmm5
+ 1      1     0.33                        vpxor	%ymm0, %ymm8, %ymm0
+ 1      1     0.33                        vpxor	%ymm7, %ymm0, %ymm0
+ 1      5     0.50                        vaesenc	%xmm12, %xmm5, %xmm7
+ 1      1     0.33                        vpxor	%xmm9, %xmm14, %xmm5
+ 1      1     0.50                        vpsllw	$1, %ymm1, %ymm14
+ 1      1     0.33                        vpxor	%ymm6, %ymm0, %ymm13
+ 1      7     0.33    *                   vmovdqa	384(%rsp), %xmm6
+ 2      8     0.33    *                   vpaddd	384(%rsp), %xmm5, %xmm5
+ 1      1     0.50                        vpsraw	$15, %ymm1, %ymm9
+ 1      1     0.50                        vpsllw	$15, %ymm13, %ymm10
+ 2      9     0.33    *                   vpand	416(%rsp), %ymm9, %ymm9
+ 2      12    0.50           *            vextracti128	$1, %ymm13, 224(%rsp)
+ 1      5     0.50                        vaesenc	%xmm12, %xmm6, %xmm8
+ 1      1     1.00                        vpalignr	$6, %ymm1, %ymm13, %ymm6
+ 2      8     0.33    *                   vpxor	336(%rsp), %xmm8, %xmm8
+ 1      1     1.00                        vpalignr	$2, %ymm1, %ymm13, %ymm1
+ 1      1     0.50                        vpsignw	%ymm10, %ymm15, %ymm10
+ 2      8     0.50    *                   vpshufb	.LC8(%rip), %xmm5, %xmm5
+ 1      1     0.50                        vpsrlw	$1, %ymm13, %ymm0
+ 1      1     0.33                        vpblendd	$15, %ymm1, %ymm6, %ymm6
+ 1      1     0.33                        vpaddd	%xmm7, %xmm8, %xmm8
+ 1      1     0.33                        vpxor	%ymm6, %ymm10, %ymm6
+ 1      1     0.33                        vpxor	%ymm0, %ymm14, %ymm0
+ 2      8     0.50    *                   vpshufb	.LC8(%rip), %xmm8, %xmm1
+ 1      1     0.33                        vpxor	%ymm6, %ymm9, %ymm6
+ 1      1     0.33                        vpxor	%ymm0, %ymm11, %ymm0
+ 1      5     0.50                        vaesenc	%xmm12, %xmm7, %xmm14
+ 2      12    0.50           *            vmovdqa	%xmm1, 336(%rsp)
+ 1      1     0.33                        vpxor	%ymm0, %ymm6, %ymm10
+ 1      5     0.50                        vaesenc	%xmm12, %xmm5, %xmm9
+ 1      7     0.33    *                   vmovdqa	256(%rsp), %xmm1
+ 2      8     0.33    *                   vpaddd	288(%rsp), %xmm1, %xmm0
+ 2      8     0.33    *                   vpaddd	224(%rsp), %xmm5, %xmm1
+ 2      8     0.33    *                   vpxor	384(%rsp), %xmm0, %xmm0
+ 1      1     0.33                        vpxor	%xmm1, %xmm7, %xmm7
+ 1      3     1.00                        vextracti128	$1, %ymm2, %xmm1
+ 1      3     1.00                        vinserti128	$1, %xmm7, %ymm0, %ymm0
+ 2      9     0.33    *                   vpxor	-32(%r8,%rax), %ymm0, %ymm0
+ 1      1     0.33                        vpxor	%xmm2, %xmm1, %xmm1
+ 2      12    0.50           *            vmovdqu	%ymm0, -32(%rbx,%rax)
+ 1      3     1.00                        vextracti128	$1, %ymm4, %xmm0
+ 1      1     0.33                        vpxor	%xmm4, %xmm0, %xmm0
+ 1      3     1.00                        vextracti128	$1, %ymm3, %xmm4
+ 1      1     0.33                        vpxor	%xmm3, %xmm4, %xmm3
+ 1      1     0.33                        vpxor	%xmm3, %xmm0, %xmm2
+ 1      1     0.33                        vpxor	%xmm2, %xmm1, %xmm1
+ 1      1     0.50                        vpslldq	$8, %xmm1, %xmm2
+ 1      1     0.50                        vpsrldq	$8, %xmm1, %xmm1
+ 1      1     0.33                        vpxor	%xmm2, %xmm0, %xmm0
+ 1      1     0.33                        vpxor	%xmm1, %xmm3, %xmm2
+ 1      1     0.50                        vpsrld	$31, %xmm0, %xmm4
+ 1      1     0.50                        vpslld	$1, %xmm0, %xmm3
+ 1      1     0.50                        vpslldq	$4, %xmm4, %xmm0
+ 1      1     0.50                        vpsrldq	$12, %xmm4, %xmm7
+ 1      1     0.33                        vpor	%xmm3, %xmm0, %xmm0
+ 1      1     0.50                        vpsrld	$31, %xmm2, %xmm1
+ 1      1     0.50                        vpslld	$30, %xmm0, %xmm5
+ 1      1     0.50                        vpslld	$31, %xmm0, %xmm4
+ 1      1     0.50                        vpslld	$25, %xmm0, %xmm3
+ 1      1     0.50                        vpslld	$1, %xmm2, %xmm2
+ 1      1     0.33                        vpxor	%xmm5, %xmm4, %xmm4
+ 1      1     0.33                        vpxor	%xmm3, %xmm4, %xmm4
+ 1      1     0.50                        vpslldq	$4, %xmm1, %xmm1
+ 1      1     0.50                        vpsrldq	$4, %xmm4, %xmm3
+ 1      1     0.50                        vpslldq	$12, %xmm4, %xmm4
+ 1      1     0.33                        vpor	%xmm2, %xmm1, %xmm1
+ 1      1     0.33                        vpxor	%xmm4, %xmm0, %xmm0
+ 1      1     0.33                        vpor	%xmm7, %xmm1, %xmm1
+ 1      1     0.50                        vpsrld	$2, %xmm0, %xmm6
+ 1      1     0.50                        vpsrld	$7, %xmm0, %xmm5
+ 1      1     0.50                        vpsrld	$1, %xmm0, %xmm4
+ 1      1     0.33                        vpxor	%xmm5, %xmm3, %xmm3
+ 1      1     0.33                        vpxor	%xmm6, %xmm4, %xmm4
+ 1      1     0.33                        vpxor	%xmm0, %xmm3, %xmm3
+ 1      1     0.33                        vpxor	%xmm4, %xmm1, %xmm1
+ 1      1     0.33                        vpxor	%xmm3, %xmm1, %xmm0
+ 0      1     0.00                        vmovdqa	%xmm0, %xmm3
+
+
+Resources:
+[0]   - ADLPPort00
+[1]   - ADLPPort01
+[2]   - ADLPPort02
+[3]   - ADLPPort03
+[4]   - ADLPPort04
+[5]   - ADLPPort05
+[6]   - ADLPPort06
+[7]   - ADLPPort07
+[8]   - ADLPPort08
+[9]   - ADLPPort09
+[10]  - ADLPPort10
+[11]  - ADLPPort11
+[12]  - ADLPPortInvalid
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]   
+86.01  86.49  20.33  20.33  12.00  86.50   -     12.00  12.00  12.00  20.34   -      -     
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]   Instructions:
+ -      -     0.34   0.33    -      -      -      -      -      -     0.33    -      -     vmovdqu	-128(%r8,%rax), %ymm6
+ -      -      -      -      -      -      -      -      -      -      -      -      -     vmovdqa	%xmm3, %xmm0
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$6, %ymm13, %ymm10, %ymm7
+ -      -      -      -      -      -      -      -      -      -      -      -      -     vmovdqa	%xmm10, %xmm11
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsraw	$15, %ymm13, %ymm3
+0.50    -     0.34   0.34    -     0.50    -      -      -      -     0.32    -      -     vpand	416(%rsp), %ymm3, %ymm3
+ -     0.50   0.33   0.34    -     0.50    -      -      -      -     0.33    -      -     vpshufb	352(%rsp), %ymm6, %ymm1
+0.02   0.98    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm1, %ymm0, %ymm0
+ -      -     0.33   0.34    -      -      -      -      -      -     0.33    -      -     vmovdqa	832(%rsp), %ymm1
+ -     0.99    -      -      -     0.01    -      -      -      -      -      -      -     vpshufd	$78, %ymm0, %ymm2
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	$0, %ymm1, %ymm0, %ymm6
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	$17, %ymm1, %ymm0, %ymm5
+0.02   0.98    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm2, %ymm0, %ymm0
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$15, %ymm10, %ymm2
+ -      -      -      -      -      -      -      -      -      -      -      -      -     vmovdqa	%xmm13, %xmm1
+ -      -     0.33   0.33    -     1.00    -      -      -      -     0.34    -      -     vpclmulqdq	$0, 960(%rsp), %ymm0, %ymm4
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$1, %ymm13, %ymm0
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vpsignw	%ymm2, %ymm15, %ymm2
+ -     0.01    -      -      -     0.99    -      -      -      -      -      -      -     vpxor	%xmm1, %xmm14, %xmm1
+0.01    -      -      -      -     0.99    -      -      -      -      -      -      -     vpaddd	%xmm1, %xmm9, %xmm1
+ -     0.01   0.32   0.36    -     0.99    -      -      -      -     0.32    -      -     vpshufb	.LC8(%rip), %xmm1, %xmm1
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqa	%ymm6, 256(%rsp)
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsrlw	$1, %ymm10, %ymm6
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqa	%ymm5, 224(%rsp)
+0.98   0.01    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm6, %ymm0, %ymm0
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vextracti128	$1, %ymm10, %xmm5
+ -      -     0.33   0.33    -      -      -      -      -      -     0.34    -      -     vmovdqa	336(%rsp), %xmm6
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqa	%ymm4, 192(%rsp)
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpermq	$78, %ymm13, %ymm4
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$2, %ymm13, %ymm10, %ymm13
+0.02   0.02   0.32   0.32    -     0.96    -      -      -      -     0.36    -      -     vpaddd	336(%rsp), %xmm5, %xmm5
+0.01   0.01    -      -      -     0.98    -      -      -      -      -      -      -     vpblendd	$15, %ymm13, %ymm7, %ymm13
+0.02   0.97    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm4, %ymm0, %ymm0
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm9, %xmm7
+ -     0.02    -      -      -     0.98    -      -      -      -      -      -      -     vpxor	%ymm2, %ymm13, %ymm2
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsraw	$15, %ymm10, %ymm4
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm6, %xmm6
+0.02    -      -      -      -     0.98    -      -      -      -      -      -      -     vpxor	%ymm2, %ymm3, %ymm3
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$1, %ymm10, %ymm2
+0.01   0.97    -      -      -     0.02    -      -      -      -      -      -      -     vpxor	%xmm7, %xmm11, %xmm7
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm0, %ymm3, %ymm3
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpermq	$78, %ymm10, %ymm0
+0.01   0.99    -      -      -      -      -      -      -      -      -      -      -     vpaddd	%xmm6, %xmm7, %xmm7
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$6, %ymm10, %ymm3, %ymm14
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$15, %ymm3, %ymm8
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpxor	%xmm5, %xmm9, %xmm5
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vextracti128	$1, %ymm3, 384(%rsp)
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$2, %ymm10, %ymm3, %ymm10
+1.00    -      -      -      -      -      -      -      -      -      -      -      -     vpsrlw	$1, %ymm3, %ymm13
+0.96   0.04    -      -      -      -      -      -      -      -      -      -      -     vpsignw	%ymm8, %ymm15, %ymm8
+0.02   0.96   0.33   0.35    -     0.02    -      -      -      -     0.32    -      -     vpand	416(%rsp), %ymm4, %ymm4
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpblendd	$15, %ymm10, %ymm14, %ymm10
+0.51    -      -      -      -     0.49    -      -      -      -      -      -      -     vpxor	%ymm2, %ymm13, %ymm2
+0.01   0.99    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm10, %ymm8, %ymm8
+0.97   0.02    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm0, %ymm2, %ymm2
+ -     0.02   0.36   0.32    -     0.98    -      -      -      -     0.32    -      -     vpshufb	.LC8(%rip), %xmm7, %xmm14
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm4, %ymm8, %ymm4
+ -      -      -      -      -      -      -      -      -      -      -      -      -     vmovdqa	%xmm3, %xmm7
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpermq	$78, %ymm3, %ymm8
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm2, %ymm4, %ymm0
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm1, %xmm4
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm6, %xmm2
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$6, %ymm3, %ymm0, %ymm10
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$1, %ymm0, %ymm13
+0.01   0.98    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%xmm7, %xmm2, %xmm2
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqa	%xmm0, 336(%rsp)
+0.01   0.50   0.32   0.34    -     0.49    -      -      -      -     0.34    -      -     vpaddd	384(%rsp), %xmm1, %xmm1
+0.51   0.48    -      -      -     0.01    -      -      -      -      -      -      -     vpaddd	%xmm4, %xmm2, %xmm2
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vextracti128	$1, %ymm0, 384(%rsp)
+ -     0.02   0.35   0.33    -     0.98    -      -      -      -     0.32    -      -     vpshufb	.LC8(%rip), %xmm2, %xmm2
+0.01   0.97    -      -      -     0.02    -      -      -      -      -      -      -     vpxor	%xmm1, %xmm6, %xmm6
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vinserti128	$1, %xmm6, %ymm5, %ymm5
+0.01   0.99   0.32   0.35    -      -      -      -      -      -     0.33    -      -     vpxor	-128(%r8,%rax), %ymm5, %ymm5
+ -      -     0.34   0.32    -      -      -      -      -      -     0.34    -      -     vmovdqa	864(%rsp), %ymm6
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqu	%ymm5, -128(%rbx,%rax)
+ -      -     0.32   0.34    -      -      -      -      -      -     0.34    -      -     vmovdqu	-96(%r8,%rax), %ymm1
+ -     0.51   0.33   0.34    -     0.49    -      -      -      -     0.33    -      -     vpshufb	352(%rsp), %ymm1, %ymm1
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	$0, %ymm6, %ymm1, %ymm11
+ -     1.00    -      -      -      -      -      -      -      -      -      -      -     vpshufd	$78, %ymm1, %ymm5
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	$17, %ymm6, %ymm1, %ymm9
+0.01   0.99    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm1, %ymm5, %ymm5
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$15, %ymm0, %ymm6
+ -      -     0.33   0.34    -     1.00    -      -      -      -     0.33    -      -     vpclmulqdq	$0, 992(%rsp), %ymm5, %ymm1
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vpsignw	%ymm6, %ymm15, %ymm6
+1.00    -      -      -      -      -      -      -      -      -      -      -      -     vpsrlw	$1, %ymm0, %ymm5
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqa	%ymm11, 160(%rsp)
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpermq	$78, %ymm0, %ymm11
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqa	%ymm9, 128(%rsp)
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$1, %ymm3, %ymm9
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqa	%ymm1, 96(%rsp)
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsraw	$15, %ymm3, %ymm1
+0.02   0.97    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm5, %ymm9, %ymm5
+0.50   0.49   0.33   0.34    -     0.01    -      -      -      -     0.33    -      -     vpand	416(%rsp), %ymm1, %ymm1
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$2, %ymm3, %ymm0, %ymm3
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vpsraw	$15, %ymm0, %ymm9
+0.01   0.98    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm5, %ymm8, %ymm5
+0.98   0.01   0.32   0.35    -     0.01    -      -      -      -     0.33    -      -     vpand	416(%rsp), %ymm9, %ymm9
+0.01   0.50    -      -      -     0.49    -      -      -      -      -      -      -     vpblendd	$15, %ymm3, %ymm10, %ymm3
+0.01   0.50    -      -      -     0.49    -      -      -      -      -      -      -     vpxor	%ymm6, %ymm3, %ymm3
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm4, %xmm6
+0.01    -     0.33   0.33    -     0.99    -      -      -      -     0.34    -      -     vpxor	336(%rsp), %xmm6, %xmm6
+0.01   0.50    -      -      -     0.49    -      -      -      -      -      -      -     vpxor	%ymm3, %ymm1, %ymm1
+ -     0.49    -      -      -     0.51    -      -      -      -      -      -      -     vpxor	%ymm5, %ymm1, %ymm1
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm14, %xmm5
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$6, %ymm0, %ymm1, %ymm3
+0.01   0.99    -      -      -      -      -      -      -      -      -      -      -     vpaddd	%xmm5, %xmm6, %xmm6
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vextracti128	$1, %ymm1, %xmm8
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$2, %ymm0, %ymm1, %ymm0
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$15, %ymm1, %ymm10
+0.01   0.49    -      -      -     0.50    -      -      -      -      -      -      -     vpaddd	%xmm2, %xmm8, %xmm8
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpsrlw	$1, %ymm1, %ymm7
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsignw	%ymm10, %ymm15, %ymm10
+0.01   0.49    -      -      -     0.50    -      -      -      -      -      -      -     vpblendd	$15, %ymm0, %ymm3, %ymm3
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm7, %ymm13, %ymm7
+0.49   0.50    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm3, %ymm10, %ymm3
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm5, %xmm10
+0.01   0.49    -      -      -     0.50    -      -      -      -      -      -      -     vpxor	%ymm3, %ymm9, %ymm3
+0.01   0.98    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm7, %ymm11, %ymm7
+0.49   0.50    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%xmm5, %xmm8, %xmm5
+ -     0.51   0.34   0.33    -     0.49    -      -      -      -     0.33    -      -     vpshufb	.LC8(%rip), %xmm6, %xmm13
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$1, %ymm1, %ymm8
+0.01   0.49    -      -      -     0.50    -      -      -      -      -      -      -     vpxor	%ymm7, %ymm3, %ymm0
+1.00    -      -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm2, %xmm3
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$6, %ymm1, %ymm0, %ymm9
+ -      -      -      -      -      -      -      -      -      -      -      -      -     vmovdqa	%xmm1, %xmm7
+0.01   0.01   0.33   0.32    -     0.98    -      -      -      -     0.35    -      -     vpaddd	384(%rsp), %xmm14, %xmm6
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpxor	%xmm6, %xmm4, %xmm4
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpermq	$78, %ymm1, %ymm6
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vinserti128	$1, %xmm5, %ymm4, %ymm4
+0.49   0.51   0.32   0.34    -      -      -      -      -      -     0.34    -      -     vpxor	-96(%r8,%rax), %ymm4, %ymm2
+ -      -     0.34   0.33    -      -      -      -      -      -     0.33    -      -     vmovdqa	896(%rsp), %ymm5
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqa	%xmm13, 336(%rsp)
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqa	%xmm0, 288(%rsp)
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpermq	$78, %ymm0, %ymm13
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vextracti128	$1, %ymm0, 320(%rsp)
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqu	%ymm2, -96(%rbx,%rax)
+ -      -     0.35   0.33    -      -      -      -      -      -     0.32    -      -     vmovdqu	-64(%r8,%rax), %ymm2
+ -     0.50   0.35   0.32    -     0.50    -      -      -      -     0.33    -      -     vpshufb	352(%rsp), %ymm2, %ymm2
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	$0, %ymm5, %ymm2, %ymm11
+ -     0.51    -      -      -     0.49    -      -      -      -      -      -      -     vpshufd	$78, %ymm2, %ymm4
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	$17, %ymm5, %ymm2, %ymm14
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm2, %ymm4, %ymm4
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vpsraw	$15, %ymm1, %ymm5
+0.02   0.50   0.34   0.32    -     0.48    -      -      -      -     0.34    -      -     vpand	416(%rsp), %ymm5, %ymm5
+ -      -     0.34   0.33    -     1.00    -      -      -      -     0.33    -      -     vpclmulqdq	$0, 1024(%rsp), %ymm4, %ymm2
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$2, %ymm1, %ymm0, %ymm1
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$15, %ymm0, %ymm4
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsignw	%ymm4, %ymm15, %ymm4
+0.01   0.49    -      -      -     0.50    -      -      -      -      -      -      -     vpblendd	$15, %ymm1, %ymm9, %ymm1
+0.01   0.49    -      -      -     0.50    -      -      -      -      -      -      -     vpxor	%ymm4, %ymm1, %ymm1
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpsraw	$15, %ymm0, %ymm9
+ -      -     0.33   0.33    -      -      -      -      -      -     0.34    -      -     vmovdqa	336(%rsp), %xmm4
+0.04   0.96   0.34   0.32    -      -      -      -      -      -     0.34    -      -     vpand	416(%rsp), %ymm9, %ymm9
+0.50   0.49    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm1, %ymm5, %ymm5
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm4, %xmm4
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqa	%ymm14, 64(%rsp)
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$1, %ymm0, %ymm14
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqa	%ymm2, 32(%rsp)
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpsrlw	$1, %ymm0, %ymm2
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm2, %ymm8, %ymm2
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm6, %ymm2, %ymm2
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm3, %xmm6
+0.50   0.49   0.32   0.34    -     0.01    -      -      -      -     0.34    -      -     vpxor	288(%rsp), %xmm6, %xmm6
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm2, %ymm5, %ymm5
+0.01   0.49    -      -      -     0.50    -      -      -      -      -      -      -     vpxor	%xmm7, %xmm10, %xmm2
+0.01   0.49    -      -      -     0.50    -      -      -      -      -      -      -     vpaddd	%xmm3, %xmm2, %xmm2
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$6, %ymm0, %ymm5, %ymm1
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vextracti128	$1, %ymm5, %xmm8
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$2, %ymm0, %ymm5, %ymm0
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vpsrlw	$1, %ymm5, %ymm7
+0.02   0.98    -      -      -      -      -      -      -      -      -      -      -     vpaddd	%xmm4, %xmm6, %xmm6
+0.49   0.50    -      -      -     0.01    -      -      -      -      -      -      -     vpblendd	$15, %ymm0, %ymm1, %ymm1
+0.01   0.99    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$15, %ymm5, %ymm10
+0.52   0.48    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm7, %ymm14, %ymm7
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm4, %xmm14
+0.48   0.52    -      -      -      -      -      -      -      -      -      -      -     vpsignw	%ymm10, %ymm15, %ymm10
+0.52   0.48    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm7, %ymm13, %ymm7
+ -     0.50   0.34   0.33    -     0.50    -      -      -      -     0.33    -      -     vpshufb	.LC8(%rip), %xmm2, %xmm2
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm1, %ymm10, %ymm1
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpermq	$78, %ymm5, %ymm10
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm2, %xmm0
+0.02    -      -      -      -     0.98    -      -      -      -      -      -      -     vpaddd	%xmm2, %xmm8, %xmm8
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm1, %ymm9, %ymm1
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqa	%xmm0, 384(%rsp)
+0.51    -      -      -      -     0.49    -      -      -      -      -      -      -     vpxor	%xmm4, %xmm8, %xmm4
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm7, %ymm1, %ymm1
+ -      -     0.34   0.32    -      -      -      -      -      -     0.34    -      -     vmovdqa	320(%rsp), %xmm0
+0.01   0.51   0.34   0.34    -     0.48    -      -      -      -     0.32    -      -     vpaddd	336(%rsp), %xmm0, %xmm0
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsraw	$15, %ymm5, %ymm7
+ -     0.50   0.34   0.33    -     0.50    -      -      -      -     0.33    -      -     vpshufb	.LC8(%rip), %xmm6, %xmm9
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqa	%xmm9, 288(%rsp)
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$15, %ymm1, %ymm8
+ -      -      -      -      -      -      -      -      -      -      -      -      -     vmovdqa	%xmm5, %xmm9
+0.98   0.01    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%xmm0, %xmm3, %xmm3
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vpsignw	%ymm8, %ymm15, %ymm8
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vinserti128	$1, %xmm4, %ymm3, %ymm3
+0.50   0.50   0.33   0.34    -      -      -      -      -      -     0.33    -      -     vpxor	-64(%r8,%rax), %ymm3, %ymm0
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqu	%ymm0, -64(%rbx,%rax)
+ -      -     0.34   0.32    -      -      -      -      -      -     0.34    -      -     vmovdqu	-32(%r8,%rax), %ymm3
+ -     0.02   0.34   0.32    -     0.98    -      -      -      -     0.34    -      -     vpshufb	352(%rsp), %ymm3, %ymm2
+ -      -     0.33   0.34    -      -      -      -      -      -     0.33    -      -     vmovdqa	928(%rsp), %ymm3
+ -     0.50    -      -      -     0.50    -      -      -      -      -      -      -     vpshufd	$78, %ymm2, %ymm0
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	$0, %ymm3, %ymm2, %ymm4
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm2, %ymm0, %ymm0
+ -      -     0.34   0.34    -     1.00    -      -      -      -     0.32    -      -     vpclmulqdq	$0, 1056(%rsp), %ymm0, %ymm0
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	$17, %ymm3, %ymm2, %ymm3
+0.03   0.97   0.34   0.32    -      -      -      -      -      -     0.34    -      -     vpxor	64(%rsp), %ymm3, %ymm3
+0.50   0.49    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm4, %ymm11, %ymm4
+ -      -     0.32   0.33    -      -      -      -      -      -     0.35    -      -     vmovdqa	160(%rsp), %ymm11
+0.51    -     0.32   0.34    -     0.49    -      -      -      -     0.34    -      -     vpxor	256(%rsp), %ymm11, %ymm6
+ -      -     0.34   0.34    -      -      -      -      -      -     0.32    -      -     vmovdqa	128(%rsp), %ymm11
+0.49   0.50    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm6, %ymm4, %ymm4
+0.98   0.01   0.33   0.34    -     0.01    -      -      -      -     0.33    -      -     vpxor	224(%rsp), %ymm11, %ymm6
+0.01   0.49   0.34   0.34    -     0.50    -      -      -      -     0.32    -      -     vpxor	32(%rsp), %ymm0, %ymm2
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqa	%xmm1, 336(%rsp)
+0.02   0.49   0.33   0.33    -     0.49    -      -      -      -     0.34    -      -     vpand	416(%rsp), %ymm7, %ymm7
+ -      -     0.33   0.33    -      -      -      -      -      -     0.34    -      -     vmovdqa	96(%rsp), %ymm11
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vextracti128	$1, %ymm1, 256(%rsp)
+0.50   0.49   0.33   0.34    -     0.01    -      -      -      -     0.33    -      -     vpxor	192(%rsp), %ymm11, %ymm0
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$1, %ymm5, %ymm11
+0.50   0.49    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm6, %ymm3, %ymm3
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsrlw	$1, %ymm1, %ymm6
+0.02   0.98    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm0, %ymm2, %ymm2
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$6, %ymm5, %ymm1, %ymm0
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm6, %ymm11, %ymm6
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$2, %ymm5, %ymm1, %ymm5
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm6, %ymm10, %ymm6
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpermq	$78, %ymm1, %ymm11
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vpblendd	$15, %ymm5, %ymm0, %ymm0
+ -      -     0.33   0.35    -      -      -      -      -      -     0.32    -      -     vmovdqa	288(%rsp), %xmm5
+0.98   0.01    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%ymm0, %ymm8, %ymm0
+0.49   0.49    -      -      -     0.02    -      -      -      -      -      -      -     vpxor	%ymm7, %ymm0, %ymm0
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm5, %xmm7
+0.01   0.50    -      -      -     0.49    -      -      -      -      -      -      -     vpxor	%xmm9, %xmm14, %xmm5
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$1, %ymm1, %ymm14
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm6, %ymm0, %ymm13
+ -      -     0.33   0.33    -      -      -      -      -      -     0.34    -      -     vmovdqa	384(%rsp), %xmm6
+ -     0.49   0.33   0.33    -     0.51    -      -      -      -     0.34    -      -     vpaddd	384(%rsp), %xmm5, %xmm5
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpsraw	$15, %ymm1, %ymm9
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsllw	$15, %ymm13, %ymm10
+0.02   0.48   0.34   0.33    -     0.50    -      -      -      -     0.33    -      -     vpand	416(%rsp), %ymm9, %ymm9
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vextracti128	$1, %ymm13, 224(%rsp)
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm6, %xmm8
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$6, %ymm1, %ymm13, %ymm6
+0.51   0.48   0.32   0.33    -     0.01    -      -      -      -     0.35    -      -     vpxor	336(%rsp), %xmm8, %xmm8
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpalignr	$2, %ymm1, %ymm13, %ymm1
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsignw	%ymm10, %ymm15, %ymm10
+ -     0.03   0.33   0.34    -     0.97    -      -      -      -     0.33    -      -     vpshufb	.LC8(%rip), %xmm5, %xmm5
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsrlw	$1, %ymm13, %ymm0
+0.01   0.98    -      -      -     0.01    -      -      -      -      -      -      -     vpblendd	$15, %ymm1, %ymm6, %ymm6
+0.01   0.97    -      -      -     0.02    -      -      -      -      -      -      -     vpaddd	%xmm7, %xmm8, %xmm8
+0.02   0.98    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm6, %ymm10, %ymm6
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm0, %ymm14, %ymm0
+ -     0.49   0.33   0.34    -     0.51    -      -      -      -     0.33    -      -     vpshufb	.LC8(%rip), %xmm8, %xmm1
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm6, %ymm9, %ymm6
+0.98    -      -      -      -     0.02    -      -      -      -      -      -      -     vpxor	%ymm0, %ymm11, %ymm0
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm7, %xmm14
+ -      -      -      -      -      -      -      -     1.00   1.00    -      -      -     vmovdqa	%xmm1, 336(%rsp)
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpxor	%ymm0, %ymm6, %ymm10
+0.98   0.02    -      -      -      -      -      -      -      -      -      -      -     vaesenc	%xmm12, %xmm5, %xmm9
+ -      -     0.35   0.33    -      -      -      -      -      -     0.32    -      -     vmovdqa	256(%rsp), %xmm1
+0.50   0.01   0.33   0.33    -     0.49    -      -      -      -     0.34    -      -     vpaddd	288(%rsp), %xmm1, %xmm0
+0.50   0.01   0.34   0.32    -     0.49    -      -      -      -     0.34    -      -     vpaddd	224(%rsp), %xmm5, %xmm1
+0.50   0.01   0.33   0.33    -     0.49    -      -      -      -     0.34    -      -     vpxor	384(%rsp), %xmm0, %xmm0
+0.50   0.48    -      -      -     0.02    -      -      -      -      -      -      -     vpxor	%xmm1, %xmm7, %xmm7
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vextracti128	$1, %ymm2, %xmm1
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vinserti128	$1, %xmm7, %ymm0, %ymm0
+0.02   0.98   0.33   0.33    -      -      -      -      -      -     0.34    -      -     vpxor	-32(%r8,%rax), %ymm0, %ymm0
+0.01   0.01    -      -      -     0.98    -      -      -      -      -      -      -     vpxor	%xmm2, %xmm1, %xmm1
+ -      -      -      -     1.00    -      -     1.00    -      -      -      -      -     vmovdqu	%ymm0, -32(%rbx,%rax)
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vextracti128	$1, %ymm4, %xmm0
+0.50   0.01    -      -      -     0.49    -      -      -      -      -      -      -     vpxor	%xmm4, %xmm0, %xmm0
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vextracti128	$1, %ymm3, %xmm4
+0.50    -      -      -      -     0.50    -      -      -      -      -      -      -     vpxor	%xmm3, %xmm4, %xmm3
+0.97   0.02    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	%xmm3, %xmm0, %xmm2
+0.49   0.03    -      -      -     0.48    -      -      -      -      -      -      -     vpxor	%xmm2, %xmm1, %xmm1
+ -     0.98    -      -      -     0.02    -      -      -      -      -      -      -     vpslldq	$8, %xmm1, %xmm2
+ -     0.03    -      -      -     0.97    -      -      -      -      -      -      -     vpsrldq	$8, %xmm1, %xmm1
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpxor	%xmm2, %xmm0, %xmm0
+0.98    -      -      -      -     0.02    -      -      -      -      -      -      -     vpxor	%xmm1, %xmm3, %xmm2
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpsrld	$31, %xmm0, %xmm4
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vpslld	$1, %xmm0, %xmm3
+ -     0.98    -      -      -     0.02    -      -      -      -      -      -      -     vpslldq	$4, %xmm4, %xmm0
+ -     0.02    -      -      -     0.98    -      -      -      -      -      -      -     vpsrldq	$12, %xmm4, %xmm7
+0.02   0.97    -      -      -     0.01    -      -      -      -      -      -      -     vpor	%xmm3, %xmm0, %xmm0
+0.99   0.01    -      -      -      -      -      -      -      -      -      -      -     vpsrld	$31, %xmm2, %xmm1
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vpslld	$30, %xmm0, %xmm5
+0.49   0.51    -      -      -      -      -      -      -      -      -      -      -     vpslld	$31, %xmm0, %xmm4
+0.51   0.49    -      -      -      -      -      -      -      -      -      -      -     vpslld	$25, %xmm0, %xmm3
+0.97   0.03    -      -      -      -      -      -      -      -      -      -      -     vpslld	$1, %xmm2, %xmm2
+0.49   0.48    -      -      -     0.03    -      -      -      -      -      -      -     vpxor	%xmm5, %xmm4, %xmm4
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpxor	%xmm3, %xmm4, %xmm4
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpslldq	$4, %xmm1, %xmm1
+ -     0.99    -      -      -     0.01    -      -      -      -      -      -      -     vpsrldq	$4, %xmm4, %xmm3
+ -     0.01    -      -      -     0.99    -      -      -      -      -      -      -     vpslldq	$12, %xmm4, %xmm4
+ -     0.01    -      -      -     0.99    -      -      -      -      -      -      -     vpor	%xmm2, %xmm1, %xmm1
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpxor	%xmm4, %xmm0, %xmm0
+0.01   0.01    -      -      -     0.98    -      -      -      -      -      -      -     vpor	%xmm7, %xmm1, %xmm1
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsrld	$2, %xmm0, %xmm6
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsrld	$7, %xmm0, %xmm5
+0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     vpsrld	$1, %xmm0, %xmm4
+0.49   0.48    -      -      -     0.03    -      -      -      -      -      -      -     vpxor	%xmm5, %xmm3, %xmm3
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpxor	%xmm6, %xmm4, %xmm4
+0.97    -      -      -      -     0.03    -      -      -      -      -      -      -     vpxor	%xmm0, %xmm3, %xmm3
+0.02   0.98    -      -      -      -      -      -      -      -      -      -      -     vpxor	%xmm4, %xmm1, %xmm1
+0.03   0.97    -      -      -      -      -      -      -      -      -      -      -     vpxor	%xmm3, %xmm1, %xmm0
+ -      -      -      -      -      -      -      -      -      -      -      -      -     vmovdqa	%xmm0, %xmm3
+
+
+Timeline view:
+                    0123456789          0123456789          0123456789          0123456789
+Index     0123456789          0123456789          0123456789          0123456789          
+
+[0,0]     DeeeeeeeeER    .    .    .    .    .    .    .    .    .    .    .    .    .   .   vmovdqu	-128(%r8,%rax), %ymm6
+[0,1]     DeE-------R    .    .    .    .    .    .    .    .    .    .    .    .    .   .   vmovdqa	%xmm3, %xmm0
+[0,2]     DeE-------R    .    .    .    .    .    .    .    .    .    .    .    .    .   .   vpalignr	$6, %ymm13, %ymm10, %ymm7
+[0,3]     DeE-------R    .    .    .    .    .    .    .    .    .    .    .    .    .   .   vmovdqa	%xmm10, %xmm11
+[0,4]     DeE-------R    .    .    .    .    .    .    .    .    .    .    .    .    .   .   vpsraw	$15, %ymm13, %ymm3
+[0,5]     DeeeeeeeeeER   .    .    .    .    .    .    .    .    .    .    .    .    .   .   vpand	416(%rsp), %ymm3, %ymm3
+[0,6]     .D=eeeeeeeeeER .    .    .    .    .    .    .    .    .    .    .    .    .   .   vpshufb	352(%rsp), %ymm6, %ymm1
+[0,7]     .D==========eER.    .    .    .    .    .    .    .    .    .    .    .    .   .   vpxor	%ymm1, %ymm0, %ymm0
+[0,8]     .DeeeeeeeeE---R.    .    .    .    .    .    .    .    .    .    .    .    .   .   vmovdqa	832(%rsp), %ymm1
+[0,9]     .D===========eER    .    .    .    .    .    .    .    .    .    .    .    .   .   vpshufd	$78, %ymm0, %ymm2
+[0,10]    .D===========eeeER  .    .    .    .    .    .    .    .    .    .    .    .   .   vpclmulqdq	$0, %ymm1, %ymm0, %ymm6
+[0,11]    . D===========eeeER .    .    .    .    .    .    .    .    .    .    .    .   .   vpclmulqdq	$17, %ymm1, %ymm0, %ymm5
+[0,12]    . D===========eE--R .    .    .    .    .    .    .    .    .    .    .    .   .   vpxor	%ymm2, %ymm0, %ymm0
+[0,13]    . DeE-------------R .    .    .    .    .    .    .    .    .    .    .    .   .   vpsllw	$15, %ymm10, %ymm2
+[0,14]    . DeE-------------R .    .    .    .    .    .    .    .    .    .    .    .   .   vmovdqa	%xmm13, %xmm1
+[0,15]    . D============eeeeeeeeeeeER  .    .    .    .    .    .    .    .    .    .   .   vpclmulqdq	$0, 960(%rsp), %ymm0, %ymm4
+[0,16]    . DeE----------------------R  .    .    .    .    .    .    .    .    .    .   .   vpsllw	$1, %ymm13, %ymm0
+[0,17]    .  DeE---------------------R  .    .    .    .    .    .    .    .    .    .   .   vpsignw	%ymm2, %ymm15, %ymm2
+[0,18]    .  DeE---------------------R  .    .    .    .    .    .    .    .    .    .   .   vpxor	%xmm1, %xmm14, %xmm1
+[0,19]    .  D=eE--------------------R  .    .    .    .    .    .    .    .    .    .   .   vpaddd	%xmm1, %xmm9, %xmm1
+[0,20]    .  D=eeeeeeeeE-------------R  .    .    .    .    .    .    .    .    .    .   .   vpshufb	.LC8(%rip), %xmm1, %xmm1
+[0,21]    .   D===========eeeeeeeeeeeeER.    .    .    .    .    .    .    .    .    .   .   vmovdqa	%ymm6, 256(%rsp)
+[0,22]    .   DeE----------------------R.    .    .    .    .    .    .    .    .    .   .   vpsrlw	$1, %ymm10, %ymm6
+[0,23]    .   D============eeeeeeeeeeeeER    .    .    .    .    .    .    .    .    .   .   vmovdqa	%ymm5, 224(%rsp)
+[0,24]    .   D=eE----------------------R    .    .    .    .    .    .    .    .    .   .   vpxor	%ymm6, %ymm0, %ymm0
+[0,25]    .    DeeeE--------------------R    .    .    .    .    .    .    .    .    .   .   vextracti128	$1, %ymm10, %xmm5
+[0,26]    .    DeeeeeeeE----------------R    .    .    .    .    .    .    .    .    .   .   vmovdqa	336(%rsp), %xmm6
+[0,27]    .    D====================eeeeeeeeeeeeER.    .    .    .    .    .    .    .   .   vmovdqa	%ymm4, 192(%rsp)
+[0,28]    .    D=eeeE----------------------------R.    .    .    .    .    .    .    .   .   vpermq	$78, %ymm13, %ymm4
+[0,29]    .    D==eE-----------------------------R.    .    .    .    .    .    .    .   .   vpalignr	$2, %ymm13, %ymm10, %ymm13
+[0,30]    .    .DeeeeeeeeE-----------------------R.    .    .    .    .    .    .    .   .   vpaddd	336(%rsp), %xmm5, %xmm5
+[0,31]    .    .D==eE----------------------------R.    .    .    .    .    .    .    .   .   vpblendd	$15, %ymm13, %ymm7, %ymm13
+[0,32]    .    .D===eE---------------------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm4, %ymm0, %ymm0
+[0,33]    .    .DeeeeeE--------------------------R.    .    .    .    .    .    .    .   .   vaesenc	%xmm12, %xmm9, %xmm7
+[0,34]    .    .D===eE---------------------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm2, %ymm13, %ymm2
+[0,35]    .    . DeE-----------------------------R.    .    .    .    .    .    .    .   .   vpsraw	$15, %ymm10, %ymm4
+[0,36]    .    . D=====eeeeeE--------------------R.    .    .    .    .    .    .    .   .   vaesenc	%xmm12, %xmm6, %xmm6
+[0,37]    .    . D===eE--------------------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm2, %ymm3, %ymm3
+[0,38]    .    . DeE-----------------------------R.    .    .    .    .    .    .    .   .   vpsllw	$1, %ymm10, %ymm2
+[0,39]    .    . D====eE-------------------------R.    .    .    .    .    .    .    .   .   vpxor	%xmm7, %xmm11, %xmm7
+[0,40]    .    . D====eE-------------------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm0, %ymm3, %ymm3
+[0,41]    .    .  DeeeE--------------------------R.    .    .    .    .    .    .    .   .   vpermq	$78, %ymm10, %ymm0
+[0,42]    .    .  D=========eE-------------------R.    .    .    .    .    .    .    .   .   vpaddd	%xmm6, %xmm7, %xmm7
+[0,43]    .    .  D=======eE---------------------R.    .    .    .    .    .    .    .   .   vpalignr	$6, %ymm10, %ymm3, %ymm14
+[0,44]    .    .  D=====eE-----------------------R.    .    .    .    .    .    .    .   .   vpsllw	$15, %ymm3, %ymm8
+[0,45]    .    .  D======eE----------------------R.    .    .    .    .    .    .    .   .   vpxor	%xmm5, %xmm9, %xmm5
+[0,46]    .    .   D================eeeeeeeeeeeeER.    .    .    .    .    .    .    .   .   vextracti128	$1, %ymm3, 384(%rsp)
+[0,47]    .    .   D=======eE--------------------R.    .    .    .    .    .    .    .   .   vpalignr	$2, %ymm10, %ymm3, %ymm10
+[0,48]    .    .   D=====eE----------------------R.    .    .    .    .    .    .    .   .   vpsrlw	$1, %ymm3, %ymm13
+[0,49]    .    .   D======eE---------------------R.    .    .    .    .    .    .    .   .   vpsignw	%ymm8, %ymm15, %ymm8
+[0,50]    .    .    DeeeeeeeeeE------------------R.    .    .    .    .    .    .    .   .   vpand	416(%rsp), %ymm4, %ymm4
+[0,51]    .    .    D=======eE-------------------R.    .    .    .    .    .    .    .   .   vpblendd	$15, %ymm10, %ymm14, %ymm10
+[0,52]    .    .    D=====eE---------------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm2, %ymm13, %ymm2
+[0,53]    .    .    D========eE------------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm10, %ymm8, %ymm8
+[0,54]    .    .    D======eE--------------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm0, %ymm2, %ymm2
+[0,55]    .    .    .D======eeeeeeeeE------------R.    .    .    .    .    .    .    .   .   vpshufb	.LC8(%rip), %xmm7, %xmm14
+[0,56]    .    .    .D========eE-----------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm4, %ymm8, %ymm4
+[0,57]    .    .    .D=eE------------------------R.    .    .    .    .    .    .    .   .   vmovdqa	%xmm3, %xmm7
+[0,58]    .    .    .D=======eeeE----------------R.    .    .    .    .    .    .    .   .   vpermq	$78, %ymm3, %ymm8
+[0,59]    .    .    .D=========eE----------------R.    .    .    .    .    .    .    .   .   vpxor	%ymm2, %ymm4, %ymm0
+[0,60]    .    .    .D=====eeeeeE----------------R.    .    .    .    .    .    .    .   .   vaesenc	%xmm12, %xmm1, %xmm4
+[0,61]    .    .    . D======eeeeeE--------------R.    .    .    .    .    .    .    .   .   vaesenc	%xmm12, %xmm6, %xmm2
+[0,62]    .    .    . D=========eE---------------R.    .    .    .    .    .    .    .   .   vpalignr	$6, %ymm3, %ymm0, %ymm10
+[0,63]    .    .    . D=========eE---------------R.    .    .    .    .    .    .    .   .   vpsllw	$1, %ymm0, %ymm13
+[0,64]    .    .    . D===========eE-------------R.    .    .    .    .    .    .    .   .   vpxor	%xmm7, %xmm2, %xmm2
+[0,65]    .    .    . D==============eeeeeeeeeeeeER    .    .    .    .    .    .    .   .   vmovdqa	%xmm0, 336(%rsp)
+[0,66]    .    .    .  D======eeeeeeeeE-----------R    .    .    .    .    .    .    .   .   vpaddd	384(%rsp), %xmm1, %xmm1
+[0,67]    .    .    .  D===========eE-------------R    .    .    .    .    .    .    .   .   vpaddd	%xmm4, %xmm2, %xmm2
+[0,68]    .    .    .  D=============eeeeeeeeeeeeER    .    .    .    .    .    .    .   .   vextracti128	$1, %ymm0, 384(%rsp)
+[0,69]    .    .    .   D==========eeeeeeeeE------R    .    .    .    .    .    .    .   .   vpshufb	.LC8(%rip), %xmm2, %xmm2
+[0,70]    .    .    .   D=============eE----------R    .    .    .    .    .    .    .   .   vpxor	%xmm1, %xmm6, %xmm6
+[0,71]    .    .    .   D==============eeeE-------R    .    .    .    .    .    .    .   .   vinserti128	$1, %xmm6, %ymm5, %ymm5
+[0,72]    .    .    .   D==============eeeeeeeeeE-R    .    .    .    .    .    .    .   .   vpxor	-128(%r8,%rax), %ymm5, %ymm5
+[0,73]    .    .    .    DeeeeeeeeE---------------R    .    .    .    .    .    .    .   .   vmovdqa	864(%rsp), %ymm6
+[0,74]    .    .    .    D======================eeeeeeeeeeeeER   .    .    .    .    .   .   vmovdqu	%ymm5, -128(%rbx,%rax)
+[0,75]    .    .    .    DeeeeeeeeE--------------------------R   .    .    .    .    .   .   vmovdqu	-96(%r8,%rax), %ymm1
+[0,76]    .    .    .    D====eeeeeeeeeE---------------------R   .    .    .    .    .   .   vpshufb	352(%rsp), %ymm1, %ymm1
+[0,77]    .    .    .    .D=============eeeE-----------------R   .    .    .    .    .   .   vpclmulqdq	$0, %ymm6, %ymm1, %ymm11
+[0,78]    .    .    .    .D=============eE-------------------R   .    .    .    .    .   .   vpshufd	$78, %ymm1, %ymm5
+[0,79]    .    .    .    .D==============eeeE----------------R   .    .    .    .    .   .   vpclmulqdq	$17, %ymm6, %ymm1, %ymm9
+[0,80]    .    .    .    .D==============eE------------------R   .    .    .    .    .   .   vpxor	%ymm1, %ymm5, %ymm5
+[0,81]    .    .    .    .D=====eE---------------------------R   .    .    .    .    .   .   vpsllw	$15, %ymm0, %ymm6
+[0,82]    .    .    .    . D==============eeeeeeeeeeeE-------R   .    .    .    .    .   .   vpclmulqdq	$0, 992(%rsp), %ymm5, %ymm1
+[0,83]    .    .    .    . D=====eE--------------------------R   .    .    .    .    .   .   vpsignw	%ymm6, %ymm15, %ymm6
+[0,84]    .    .    .    . D=====eE--------------------------R   .    .    .    .    .   .   vpsrlw	$1, %ymm0, %ymm5
+[0,85]    .    .    .    . D====================eeeeeeeeeeeeER   .    .    .    .    .   .   vmovdqa	%ymm11, 160(%rsp)
+[0,86]    .    .    .    .  D====eeeE------------------------R   .    .    .    .    .   .   vpermq	$78, %ymm0, %ymm11
+[0,87]    .    .    .    .  D====================eeeeeeeeeeeeER  .    .    .    .    .   .   vmovdqa	%ymm9, 128(%rsp)
+[0,88]    .    .    .    .  D==eE-----------------------------R  .    .    .    .    .   .   vpsllw	$1, %ymm3, %ymm9
+[0,89]    .    .    .    .  D========================eeeeeeeeeeeeER   .    .    .    .   .   vmovdqa	%ymm1, 96(%rsp)
+[0,90]    .    .    .    .   D====eE------------------------------R   .    .    .    .   .   vpsraw	$15, %ymm3, %ymm1
+[0,91]    .    .    .    .   D====eE------------------------------R   .    .    .    .   .   vpxor	%ymm5, %ymm9, %ymm5
+[0,92]    .    .    .    .   D=====eeeeeeeeeE---------------------R   .    .    .    .   .   vpand	416(%rsp), %ymm1, %ymm1
+[0,93]    .    .    .    .   D======eE----------------------------R   .    .    .    .   .   vpalignr	$2, %ymm3, %ymm0, %ymm3
+[0,94]    .    .    .    .   D======eE----------------------------R   .    .    .    .   .   vpsraw	$15, %ymm0, %ymm9
+[0,95]    .    .    .    .    D=====eE----------------------------R   .    .    .    .   .   vpxor	%ymm5, %ymm8, %ymm5
+[0,96]    .    .    .    .    D======eeeeeeeeeE-------------------R   .    .    .    .   .   vpand	416(%rsp), %ymm9, %ymm9
+[0,97]    .    .    .    .    D======eE---------------------------R   .    .    .    .   .   vpblendd	$15, %ymm3, %ymm10, %ymm3
+[0,98]    .    .    .    .    D=======eE--------------------------R   .    .    .    .   .   vpxor	%ymm6, %ymm3, %ymm3
+[0,99]    .    .    .    .    D======eeeeeE-----------------------R   .    .    .    .   .   vaesenc	%xmm12, %xmm4, %xmm6
+[0,100]   .    .    .    .    .D======eeeeeeeeE-------------------R   .    .    .    .   .   vpxor	336(%rsp), %xmm6, %xmm6
+[0,101]   .    .    .    .    .D============eE--------------------R   .    .    .    .   .   vpxor	%ymm3, %ymm1, %ymm1
+[0,102]   .    .    .    .    .D=============eE-------------------R   .    .    .    .   .   vpxor	%ymm5, %ymm1, %ymm1
+[0,103]   .    .    .    .    .D=======eeeeeE---------------------R   .    .    .    .   .   vaesenc	%xmm12, %xmm14, %xmm5
+[0,104]   .    .    .    .    .D==============eE------------------R   .    .    .    .   .   vpalignr	$6, %ymm0, %ymm1, %ymm3
+[0,105]   .    .    .    .    . D=============eE------------------R   .    .    .    .   .   vpaddd	%xmm5, %xmm6, %xmm6
+[0,106]   .    .    .    .    . D==============eeeE---------------R   .    .    .    .   .   vextracti128	$1, %ymm1, %xmm8
+[0,107]   .    .    .    .    . D===============eE----------------R   .    .    .    .   .   vpalignr	$2, %ymm0, %ymm1, %ymm0
+[0,108]   .    .    .    .    . D=============eE------------------R   .    .    .    .   .   vpsllw	$15, %ymm1, %ymm10
+[0,109]   .    .    .    .    . D=================eE--------------R   .    .    .    .   .   vpaddd	%xmm2, %xmm8, %xmm8
+[0,110]   .    .    .    .    . D==============eE-----------------R   .    .    .    .   .   vpsrlw	$1, %ymm1, %ymm7
+[0,111]   .    .    .    .    .  D=============eE-----------------R   .    .    .    .   .   vpsignw	%ymm10, %ymm15, %ymm10
+[0,112]   .    .    .    .    .  D===============eE---------------R   .    .    .    .   .   vpblendd	$15, %ymm0, %ymm3, %ymm3
+[0,113]   .    .    .    .    .  D==============eE----------------R   .    .    .    .   .   vpxor	%ymm7, %ymm13, %ymm7
+[0,114]   .    .    .    .    .  D================eE--------------R   .    .    .    .   .   vpxor	%ymm3, %ymm10, %ymm3
+[0,115]   .    .    .    .    .  D==========eeeeeE----------------R   .    .    .    .   .   vaesenc	%xmm12, %xmm5, %xmm10
+[0,116]   .    .    .    .    .  D=================eE-------------R   .    .    .    .   .   vpxor	%ymm3, %ymm9, %ymm3
+[0,117]   .    .    .    .    .   D==============eE---------------R   .    .    .    .   .   vpxor	%ymm7, %ymm11, %ymm7
+[0,118]   .    .    .    .    .   D================eE-------------R   .    .    .    .   .   vpxor	%xmm5, %xmm8, %xmm5
+[0,119]   .    .    .    .    .   D=============eeeeeeeeE---------R   .    .    .    .   .   vpshufb	.LC8(%rip), %xmm6, %xmm13
+[0,120]   .    .    .    .    .   D==============eE---------------R   .    .    .    .   .   vpsllw	$1, %ymm1, %ymm8
+[0,121]   .    .    .    .    .   D=================eE------------R   .    .    .    .   .   vpxor	%ymm7, %ymm3, %ymm0
+[0,122]   .    .    .    .    .    D=======eeeeeE-----------------R   .    .    .    .   .   vaesenc	%xmm12, %xmm2, %xmm3
+[0,123]   .    .    .    .    .    D=================eE-----------R   .    .    .    .   .   vpalignr	$6, %ymm1, %ymm0, %ymm9
+[0,124]   .    .    .    .    .    D==========eE------------------R   .    .    .    .   .   vmovdqa	%xmm1, %xmm7
+[0,125]   .    .    .    .    .    D====eeeeeeeeE-----------------R   .    .    .    .   .   vpaddd	384(%rsp), %xmm14, %xmm6
+[0,126]   .    .    .    .    .    D==============eE--------------R   .    .    .    .   .   vpxor	%xmm6, %xmm4, %xmm4
+[0,127]   .    .    .    .    .    D================eeeE----------R   .    .    .    .   .   vpermq	$78, %ymm1, %ymm6
+[0,128]   .    .    .    .    .    .D=================eeeE--------R   .    .    .    .   .   vinserti128	$1, %xmm5, %ymm4, %ymm4
+[0,129]   .    .    .    .    .    .D=================eeeeeeeeeE--R   .    .    .    .   .   vpxor	-96(%r8,%rax), %ymm4, %ymm2
+[0,130]   .    .    .    .    .    .DeeeeeeeeE--------------------R   .    .    .    .   .   vmovdqa	896(%rsp), %ymm5
+[0,131]   .    .    .    .    .    .D===================eeeeeeeeeeeeER.    .    .    .   .   vmovdqa	%xmm13, 336(%rsp)
+[0,132]   .    .    .    .    .    . D==================eeeeeeeeeeeeER.    .    .    .   .   vmovdqa	%xmm0, 288(%rsp)
+[0,133]   .    .    .    .    .    . D=================eeeE----------R.    .    .    .   .   vpermq	$78, %ymm0, %ymm13
+[0,134]   .    .    .    .    .    . D===================eeeeeeeeeeeeER    .    .    .   .   vextracti128	$1, %ymm0, 320(%rsp)
+[0,135]   .    .    .    .    .    .  D========================eeeeeeeeeeeeER   .    .   .   vmovdqu	%ymm2, -96(%rbx,%rax)
+[0,136]   .    .    .    .    .    .  DeeeeeeeeE----------------------------R   .    .   .   vmovdqu	-64(%r8,%rax), %ymm2
+[0,137]   .    .    .    .    .    .  D===eeeeeeeeeE------------------------R   .    .   .   vpshufb	352(%rsp), %ymm2, %ymm2
+[0,138]   .    .    .    .    .    .  D=================eeeE----------------R   .    .   .   vpclmulqdq	$0, %ymm5, %ymm2, %ymm11
+[0,139]   .    .    .    .    .    .   D===========eE-----------------------R   .    .   .   vpshufd	$78, %ymm2, %ymm4
+[0,140]   .    .    .    .    .    .   D=================eeeE---------------R   .    .   .   vpclmulqdq	$17, %ymm5, %ymm2, %ymm14
+[0,141]   .    .    .    .    .    .   D============eE----------------------R   .    .   .   vpxor	%ymm2, %ymm4, %ymm4
+[0,142]   .    .    .    .    .    .   D=============eE---------------------R   .    .   .   vpsraw	$15, %ymm1, %ymm5
+[0,143]   .    .    .    .    .    .   D=============eeeeeeeeeE-------------R   .    .   .   vpand	416(%rsp), %ymm5, %ymm5
+[0,144]   .    .    .    .    .    .    D=================eeeeeeeeeeeE------R   .    .   .   vpclmulqdq	$0, 1024(%rsp), %ymm4, %ymm2
+[0,145]   .    .    .    .    .    .    D==================eE---------------R   .    .   .   vpalignr	$2, %ymm1, %ymm0, %ymm1
+[0,146]   .    .    .    .    .    .    D=============eE--------------------R   .    .   .   vpsllw	$15, %ymm0, %ymm4
+[0,147]   .    .    .    .    .    .    D==============eE-------------------R   .    .   .   vpsignw	%ymm4, %ymm15, %ymm4
+[0,148]   .    .    .    .    .    .    D===================eE--------------R   .    .   .   vpblendd	$15, %ymm1, %ymm9, %ymm1
+[0,149]   .    .    .    .    .    .    .D===================eE-------------R   .    .   .   vpxor	%ymm4, %ymm1, %ymm1
+[0,150]   .    .    .    .    .    .    .D=============eE-------------------R   .    .   .   vpsraw	$15, %ymm0, %ymm9
+[0,151]   .    .    .    .    .    .    .DeeeeeeeE--------------------------R   .    .   .   vmovdqa	336(%rsp), %xmm4
+[0,152]   .    .    .    .    .    .    .D==============eeeeeeeeeE----------R   .    .   .   vpand	416(%rsp), %ymm9, %ymm9
+[0,153]   .    .    .    .    .    .    .D====================eE------------R   .    .   .   vpxor	%ymm1, %ymm5, %ymm5
+[0,154]   .    .    .    .    .    .    . D=============eeeeeE--------------R   .    .   .   vaesenc	%xmm12, %xmm4, %xmm4
+[0,155]   .    .    .    .    .    .    . D====================eeeeeeeeeeeeER   .    .   .   vmovdqa	%ymm14, 64(%rsp)
+[0,156]   .    .    .    .    .    .    . D==============eE-----------------R   .    .   .   vpsllw	$1, %ymm0, %ymm14
+[0,157]   .    .    .    .    .    .    . D==========================eeeeeeeeeeeeER  .   .   vmovdqa	%ymm2, 32(%rsp)
+[0,158]   .    .    .    .    .    .    .  D=============eE-----------------------R  .   .   vpsrlw	$1, %ymm0, %ymm2
+[0,159]   .    .    .    .    .    .    .  D==============eE----------------------R  .   .   vpxor	%ymm2, %ymm8, %ymm2
+[0,160]   .    .    .    .    .    .    .  D===============eE---------------------R  .   .   vpxor	%ymm6, %ymm2, %ymm2
+[0,161]   .    .    .    .    .    .    .  D==============eeeeeE------------------R  .   .   vaesenc	%xmm12, %xmm3, %xmm6
+[0,162]   .    .    .    .    .    .    .  D===============eeeeeeeeE--------------R  .   .   vpxor	288(%rsp), %xmm6, %xmm6
+[0,163]   .    .    .    .    .    .    .   D==================eE-----------------R  .   .   vpxor	%ymm2, %ymm5, %ymm5
+[0,164]   .    .    .    .    .    .    .   D===============eE--------------------R  .   .   vpxor	%xmm7, %xmm10, %xmm2
+[0,165]   .    .    .    .    .    .    .   D================eE-------------------R  .   .   vpaddd	%xmm3, %xmm2, %xmm2
+[0,166]   .    .    .    .    .    .    .   D===================eE----------------R  .   .   vpalignr	$6, %ymm0, %ymm5, %ymm1
+[0,167]   .    .    .    .    .    .    .   D====================eeeE-------------R  .   .   vextracti128	$1, %ymm5, %xmm8
+[0,168]   .    .    .    .    .    .    .   D=====================eE--------------R  .   .   vpalignr	$2, %ymm0, %ymm5, %ymm0
+[0,169]   .    .    .    .    .    .    .    D==================eE----------------R  .   .   vpsrlw	$1, %ymm5, %ymm7
+[0,170]   .    .    .    .    .    .    .    D=====================eE-------------R  .   .   vpaddd	%xmm4, %xmm6, %xmm6
+[0,171]   .    .    .    .    .    .    .    D=====================eE-------------R  .   .   vpblendd	$15, %ymm0, %ymm1, %ymm1
+[0,172]   .    .    .    .    .    .    .    D==================eE----------------R  .   .   vpsllw	$15, %ymm5, %ymm10
+[0,173]   .    .    .    .    .    .    .    D===================eE---------------R  .   .   vpxor	%ymm7, %ymm14, %ymm7
+[0,174]   .    .    .    .    .    .    .    D===============eeeeeE---------------R  .   .   vaesenc	%xmm12, %xmm4, %xmm14
+[0,175]   .    .    .    .    .    .    .    .D==================eE---------------R  .   .   vpsignw	%ymm10, %ymm15, %ymm10
+[0,176]   .    .    .    .    .    .    .    .D===================eE--------------R  .   .   vpxor	%ymm7, %ymm13, %ymm7
+[0,177]   .    .    .    .    .    .    .    .D===============eeeeeeeeE-----------R  .   .   vpshufb	.LC8(%rip), %xmm2, %xmm2
+[0,178]   .    .    .    .    .    .    .    .D=====================eE------------R  .   .   vpxor	%ymm1, %ymm10, %ymm1
+[0,179]   .    .    .    .    .    .    .    .D=====================eeeE----------R  .   .   vpermq	$78, %ymm5, %ymm10
+[0,180]   .    .    .    .    .    .    .    . D======================eeeeeE------R  .   .   vaesenc	%xmm12, %xmm2, %xmm0
+[0,181]   .    .    .    .    .    .    .    . D======================eE----------R  .   .   vpaddd	%xmm2, %xmm8, %xmm8
+[0,182]   .    .    .    .    .    .    .    . D=====================eE-----------R  .   .   vpxor	%ymm1, %ymm9, %ymm1
+[0,183]   .    .    .    .    .    .    .    . D===========================eeeeeeeeeeeeER.   vmovdqa	%xmm0, 384(%rsp)
+[0,184]   .    .    .    .    .    .    .    . D=======================eE---------------R.   vpxor	%xmm4, %xmm8, %xmm4
+[0,185]   .    .    .    .    .    .    .    .  D=====================eE----------------R.   vpxor	%ymm7, %ymm1, %ymm1
+[0,186]   .    .    .    .    .    .    .    .  DeeeeeeeE-------------------------------R.   vmovdqa	320(%rsp), %xmm0
+[0,187]   .    .    .    .    .    .    .    .  D===========eeeeeeeeE-------------------R.   vpaddd	336(%rsp), %xmm0, %xmm0
+[0,188]   .    .    .    .    .    .    .    .  D=================eE--------------------R.   vpsraw	$15, %ymm5, %ymm7
+[0,189]   .    .    .    .    .    .    .    .   D=================eeeeeeeeE------------R.   vpshufb	.LC8(%rip), %xmm6, %xmm9
+[0,190]   .    .    .    .    .    .    .    .   D=========================eeeeeeeeeeeeER.   vmovdqa	%xmm9, 288(%rsp)
+[0,191]   .    .    .    .    .    .    .    .   D=====================eE---------------R.   vpsllw	$15, %ymm1, %ymm8
+[0,192]   .    .    .    .    .    .    .    .   D==============eE----------------------R.   vmovdqa	%xmm5, %xmm9
+[0,193]   .    .    .    .    .    .    .    .   D==================eE------------------R.   vpxor	%xmm0, %xmm3, %xmm3
+[0,194]   .    .    .    .    .    .    .    .    D=====================eE--------------R.   vpsignw	%ymm8, %ymm15, %ymm8
+[0,195]   .    .    .    .    .    .    .    .    D=====================eeeE------------R.   vinserti128	$1, %xmm4, %ymm3, %ymm3
+[0,196]   .    .    .    .    .    .    .    .    D=====================eeeeeeeeeE------R.   vpxor	-64(%r8,%rax), %ymm3, %ymm0
+Truncated display due to cycle limit
+
+
+Average Wait times (based on the timeline view):
+[0]: Executions
+[1]: Average time spent waiting in a scheduler's queue
+[2]: Average time spent waiting in a scheduler's queue while ready
+[3]: Average time elapsed from WB until retire stage
+
+      [0]    [1]    [2]    [3]
+0.     3     1.0    1.0    25.3      vmovdqu	-128(%r8,%rax), %ymm6
+1.     3     28.7   0.3    4.7       vmovdqa	%xmm3, %xmm0
+2.     3     16.3   1.0    16.7      vpalignr	$6, %ymm13, %ymm10, %ymm7
+3.     3     15.7   0.3    17.3      vmovdqa	%xmm10, %xmm11
+4.     3     13.3   3.0    19.7      vpsraw	$15, %ymm13, %ymm3
+5.     3     14.7   1.7    10.3      vpand	416(%rsp), %ymm3, %ymm3
+6.     3     11.7   10.0   13.3      vpshufb	352(%rsp), %ymm6, %ymm1
+7.     3     31.7   0.0    1.7       vpxor	%ymm1, %ymm0, %ymm0
+8.     3     1.0    1.0    25.3      vmovdqa	832(%rsp), %ymm1
+9.     3     32.3   0.0    1.0       vpshufd	$78, %ymm0, %ymm2
+10.    3     32.3   0.3    0.0       vpclmulqdq	$0, %ymm1, %ymm0, %ymm6
+11.    3     33.0   1.3    0.0       vpclmulqdq	$17, %ymm1, %ymm0, %ymm5
+12.    3     32.7   0.0    2.3       vpxor	%ymm2, %ymm0, %ymm0
+13.    3     16.3   2.7    18.3      vpsllw	$15, %ymm10, %ymm2
+14.    3     9.0    0.3    25.7      vmovdqa	%xmm13, %xmm1
+15.    3     33.3   1.3    0.0       vpclmulqdq	$0, 960(%rsp), %ymm0, %ymm4
+16.    3     15.7   7.3    27.7      vpsllw	$1, %ymm13, %ymm0
+17.    3     17.3   1.0    25.3      vpsignw	%ymm2, %ymm15, %ymm2
+18.    3     15.0   3.7    27.7      vpxor	%xmm1, %xmm14, %xmm1
+19.    3     18.0   1.3    24.7      vpaddd	%xmm1, %xmm9, %xmm1
+20.    3     17.7   0.3    17.3      vpshufb	.LC8(%rip), %xmm1, %xmm1
+21.    3     32.7   0.0    0.0       vmovdqa	%ymm6, 256(%rsp)
+22.    3     17.3   5.0    26.3      vpsrlw	$1, %ymm10, %ymm6
+23.    3     33.0   0.0    0.0       vmovdqa	%ymm5, 224(%rsp)
+24.    3     17.7   0.0    26.3      vpxor	%ymm6, %ymm0, %ymm0
+25.    3     17.3   5.7    24.3      vextracti128	$1, %ymm10, %xmm5
+26.    3     1.0    1.0    36.7      vmovdqa	336(%rsp), %xmm6
+27.    3     41.0   0.0    0.0       vmovdqa	%ymm4, 192(%rsp)
+28.    3     19.3   13.3   30.7      vpermq	$78, %ymm13, %ymm4
+29.    3     21.7   10.7   30.3      vpalignr	$2, %ymm13, %ymm10, %ymm13
+30.    3     18.0   1.7    26.7      vpaddd	336(%rsp), %xmm5, %xmm5
+31.    3     21.7   0.0    29.3      vpblendd	$15, %ymm13, %ymm7, %ymm13
+32.    3     22.0   0.7    29.0      vpxor	%ymm4, %ymm0, %ymm0
+33.    3     17.3   5.0    29.7      vaesenc	%xmm12, %xmm9, %xmm7
+34.    3     23.0   0.3    28.0      vpxor	%ymm2, %ymm13, %ymm2
+35.    3     21.7   11.3   29.0      vpsraw	$15, %ymm10, %ymm4
+36.    3     13.7   8.0    32.7      vaesenc	%xmm12, %xmm6, %xmm6
+37.    3     23.0   0.0    27.0      vpxor	%ymm2, %ymm3, %ymm3
+38.    3     21.3   11.7   28.7      vpsllw	$1, %ymm10, %ymm2
+39.    3     24.0   3.0    25.7      vpxor	%xmm7, %xmm11, %xmm7
+40.    3     23.7   0.0    26.0      vpxor	%ymm0, %ymm3, %ymm3
+41.    3     23.3   14.0   24.0      vpermq	$78, %ymm10, %ymm0
+42.    3     26.0   0.0    23.0      vpaddd	%xmm6, %xmm7, %xmm7
+43.    3     25.7   2.0    23.0      vpalignr	$6, %ymm10, %ymm3, %ymm14
+44.    3     25.0   1.3    23.7      vpsllw	$15, %ymm3, %ymm8
+45.    3     25.0   2.3    23.3      vpxor	%xmm5, %xmm9, %xmm5
+46.    3     37.0   0.0    0.0       vextracti128	$1, %ymm3, 384(%rsp)
+47.    3     26.0   3.0    22.0      vpalignr	$2, %ymm10, %ymm3, %ymm10
+48.    3     25.0   2.3    22.7      vpsrlw	$1, %ymm3, %ymm13
+49.    3     25.0   0.3    22.3      vpsignw	%ymm8, %ymm15, %ymm8
+50.    3     21.0   2.3    18.0      vpand	416(%rsp), %ymm4, %ymm4
+51.    3     26.0   0.0    21.0      vpblendd	$15, %ymm10, %ymm14, %ymm10
+52.    3     25.3   0.3    21.3      vpxor	%ymm2, %ymm13, %ymm2
+53.    3     26.3   0.0    20.0      vpxor	%ymm10, %ymm8, %ymm8
+54.    3     26.0   0.0    20.3      vpxor	%ymm0, %ymm2, %ymm2
+55.    3     25.7   3.0    13.0      vpshufb	.LC8(%rip), %xmm7, %xmm14
+56.    3     29.0   0.0    16.7      vpxor	%ymm4, %ymm8, %ymm4
+57.    3     20.7   0.0    25.0      vmovdqa	%xmm3, %xmm7
+58.    3     27.3   6.7    16.3      vpermq	$78, %ymm3, %ymm8
+59.    3     29.3   0.0    15.7      vpxor	%ymm2, %ymm4, %ymm0
+60.    3     25.0   8.3    16.0      vaesenc	%xmm12, %xmm1, %xmm4
+61.    3     22.7   9.7    18.0      vaesenc	%xmm12, %xmm6, %xmm2
+62.    3     29.7   0.0    14.7      vpalignr	$6, %ymm3, %ymm0, %ymm10
+63.    3     29.7   0.0    14.7      vpsllw	$1, %ymm0, %ymm13
+64.    3     29.0   1.0    15.3      vpxor	%xmm7, %xmm2, %xmm2
+65.    3     34.0   1.0    0.0       vmovdqa	%xmm0, 336(%rsp)
+66.    3     22.0   11.0   15.3      vpaddd	384(%rsp), %xmm1, %xmm1
+67.    3     30.0   0.0    14.3      vpaddd	%xmm4, %xmm2, %xmm2
+68.    3     33.0   0.0    0.0       vextracti128	$1, %ymm0, 384(%rsp)
+69.    3     29.0   0.0    7.3       vpshufb	.LC8(%rip), %xmm2, %xmm2
+70.    3     29.7   0.7    13.7      vpxor	%xmm1, %xmm6, %xmm6
+71.    3     31.0   0.3    10.3      vinserti128	$1, %xmm6, %ymm5, %ymm5
+72.    3     30.7   0.0    4.3       vpxor	-128(%r8,%rax), %ymm5, %ymm5
+73.    3     1.0    1.0    34.3      vmovdqa	864(%rsp), %ymm6
+74.    3     39.0   0.0    0.0       vmovdqu	%ymm5, -128(%rbx,%rax)
+75.    3     1.0    1.0    42.0      vmovdqu	-96(%r8,%rax), %ymm1
+76.    3     23.3   20.7   18.3      vpshufb	352(%rsp), %ymm1, %ymm1
+77.    3     32.0   0.3    15.0      vpclmulqdq	$0, %ymm6, %ymm1, %ymm11
+78.    3     32.0   0.3    17.0      vpshufd	$78, %ymm1, %ymm5
+79.    3     33.0   1.3    14.0      vpclmulqdq	$17, %ymm6, %ymm1, %ymm9
+80.    3     33.0   0.0    16.0      vpxor	%ymm1, %ymm5, %ymm5
+81.    3     25.0   0.0    23.3      vpsllw	$15, %ymm0, %ymm6
+82.    3     33.0   1.0    5.0       vpclmulqdq	$0, 992(%rsp), %ymm5, %ymm1
+83.    3     25.7   0.0    22.3      vpsignw	%ymm6, %ymm15, %ymm6
+84.    3     26.3   2.0    21.3      vpsrlw	$1, %ymm0, %ymm5
+85.    3     36.7   0.0    0.0       vmovdqa	%ymm11, 160(%rsp)
+86.    3     25.0   1.3    20.3      vpermq	$78, %ymm0, %ymm11
+87.    3     37.3   0.7    0.0       vmovdqa	%ymm9, 128(%rsp)
+88.    3     22.0   7.3    26.0      vpsllw	$1, %ymm3, %ymm9
+89.    3     42.3   0.0    0.0       vmovdqa	%ymm1, 96(%rsp)
+90.    3     23.0   8.7    30.0      vpsraw	$15, %ymm3, %ymm1
+91.    3     25.7   0.0    27.3      vpxor	%ymm5, %ymm9, %ymm5
+92.    3     23.0   0.3    21.7      vpand	416(%rsp), %ymm1, %ymm1
+93.    3     26.3   4.3    26.0      vpalignr	$2, %ymm3, %ymm0, %ymm3
+94.    3     26.3   4.3    26.0      vpsraw	$15, %ymm0, %ymm9
+95.    3     26.3   0.7    25.7      vpxor	%ymm5, %ymm8, %ymm5
+96.    3     26.3   0.7    17.3      vpand	416(%rsp), %ymm9, %ymm9
+97.    3     27.3   0.7    24.3      vpblendd	$15, %ymm3, %ymm10, %ymm3
+98.    3     28.0   0.0    23.3      vpxor	%ymm6, %ymm3, %ymm3
+99.    3     23.3   3.0    23.7      vaesenc	%xmm12, %xmm4, %xmm6
+100.   3     23.3   0.3    20.3      vpxor	336(%rsp), %xmm6, %xmm6
+101.   3     31.7   0.0    19.0      vpxor	%ymm3, %ymm1, %ymm1
+102.   3     32.3   0.0    18.0      vpxor	%ymm5, %ymm1, %ymm1
+103.   3     26.3   4.0    19.7      vaesenc	%xmm12, %xmm14, %xmm5
+104.   3     33.0   0.0    17.0      vpalignr	$6, %ymm0, %ymm1, %ymm3
+105.   3     32.0   0.0    17.3      vpaddd	%xmm5, %xmm6, %xmm6
+106.   3     33.3   1.0    14.0      vextracti128	$1, %ymm1, %xmm8
+107.   3     34.3   2.0    15.0      vpalignr	$2, %ymm0, %ymm1, %ymm0
+108.   3     32.0   0.0    17.0      vpsllw	$15, %ymm1, %ymm10
+109.   3     35.7   0.0    13.0      vpaddd	%xmm2, %xmm8, %xmm8
+110.   3     32.3   0.7    16.3      vpsrlw	$1, %ymm1, %ymm7
+111.   3     32.0   0.0    16.0      vpsignw	%ymm10, %ymm15, %ymm10
+112.   3     34.0   0.0    14.0      vpblendd	$15, %ymm0, %ymm3, %ymm3
+113.   3     32.7   0.0    15.3      vpxor	%ymm7, %ymm13, %ymm7
+114.   3     34.3   0.0    13.0      vpxor	%ymm3, %ymm10, %ymm3
+115.   3     29.3   0.7    14.0      vaesenc	%xmm12, %xmm5, %xmm10
+116.   3     35.3   0.0    12.0      vpxor	%ymm3, %ymm9, %ymm3
+117.   3     32.0   0.0    14.3      vpxor	%ymm7, %ymm11, %ymm7
+118.   3     34.3   0.0    12.0      vpxor	%xmm5, %xmm8, %xmm5
+119.   3     32.0   3.0    7.3       vpshufb	.LC8(%rip), %xmm6, %xmm13
+120.   3     32.3   3.7    13.3      vpsllw	$1, %ymm1, %ymm8
+121.   3     34.7   0.0    11.0      vpxor	%ymm7, %ymm3, %ymm0
+122.   3     24.3   0.0    17.0      vaesenc	%xmm12, %xmm2, %xmm3
+123.   3     34.7   0.0    10.0      vpalignr	$6, %ymm1, %ymm0, %ymm9
+124.   3     27.7   0.0    17.0      vmovdqa	%xmm1, %xmm7
+125.   3     17.7   5.0    20.0      vpaddd	384(%rsp), %xmm14, %xmm6
+126.   3     28.3   2.7    16.3      vpxor	%xmm6, %xmm4, %xmm4
+127.   3     33.0   6.0    9.0       vpermq	$78, %ymm1, %ymm6
+128.   3     34.3   1.7    7.3       vinserti128	$1, %xmm5, %ymm4, %ymm4
+129.   3     34.7   0.3    1.0       vpxor	-96(%r8,%rax), %ymm4, %ymm2
+130.   3     1.0    1.0    35.7      vmovdqa	896(%rsp), %ymm5
+131.   3     36.7   0.0    0.0       vmovdqa	%xmm13, 336(%rsp)
+132.   3     36.3   0.0    0.0       vmovdqa	%xmm0, 288(%rsp)
+133.   3     34.7   2.0    10.7      vpermq	$78, %ymm0, %ymm13
+134.   3     36.7   1.0    0.0       vextracti128	$1, %ymm0, 320(%rsp)
+135.   3     41.7   0.0    0.0       vmovdqu	%ymm2, -96(%rbx,%rax)
+136.   3     1.0    1.0    44.7      vmovdqu	-64(%r8,%rax), %ymm2
+137.   3     15.7   13.3   28.3      vpshufb	352(%rsp), %ymm2, %ymm2
+138.   3     29.7   5.0    20.3      vpclmulqdq	$0, %ymm5, %ymm2, %ymm11
+139.   3     26.3   2.0    25.3      vpshufd	$78, %ymm2, %ymm4
+140.   3     30.7   6.3    19.0      vpclmulqdq	$17, %ymm5, %ymm2, %ymm14
+141.   3     27.3   0.0    24.3      vpxor	%ymm2, %ymm4, %ymm4
+142.   3     29.0   6.0    22.0      vpsraw	$15, %ymm1, %ymm5
+143.   3     29.7   0.7    13.3      vpand	416(%rsp), %ymm5, %ymm5
+144.   3     30.7   4.3    10.0      vpclmulqdq	$0, 1024(%rsp), %ymm4, %ymm2
+145.   3     34.7   5.0    16.0      vpalignr	$2, %ymm1, %ymm0, %ymm1
+146.   3     29.7   0.7    20.3      vpsllw	$15, %ymm0, %ymm4
+147.   3     30.7   0.0    19.3      vpsignw	%ymm4, %ymm15, %ymm4
+148.   3     35.0   0.0    15.0      vpblendd	$15, %ymm1, %ymm9, %ymm1
+149.   3     35.7   0.0    14.0      vpxor	%ymm4, %ymm1, %ymm1
+150.   3     30.3   1.7    19.3      vpsraw	$15, %ymm0, %ymm9
+151.   3     1.0    1.0    42.7      vmovdqa	336(%rsp), %xmm4
+152.   3     30.7   1.0    10.3      vpand	416(%rsp), %ymm9, %ymm9
+153.   3     37.7   0.0    11.3      vpxor	%ymm1, %ymm5, %ymm5
+154.   3     16.7   9.7    28.0      vaesenc	%xmm12, %xmm4, %xmm4
+155.   3     37.7   0.0    0.0       vmovdqa	%ymm14, 64(%rsp)
+156.   3     30.7   3.7    17.3      vpsllw	$1, %ymm0, %ymm14
+157.   3     41.3   0.3    0.0       vmovdqa	%ymm2, 32(%rsp)
+158.   3     30.7   4.0    21.3      vpsrlw	$1, %ymm0, %ymm2
+159.   3     31.7   0.0    20.3      vpxor	%ymm2, %ymm8, %ymm2
+160.   3     32.0   0.0    19.3      vpxor	%ymm6, %ymm2, %ymm2
+161.   3     29.0   9.0    18.3      vaesenc	%xmm12, %xmm3, %xmm6
+162.   3     31.0   2.0    13.3      vpxor	288(%rsp), %xmm6, %xmm6
+163.   3     35.7   0.0    14.7      vpxor	%ymm2, %ymm5, %ymm5
+164.   3     30.0   8.0    20.3      vpxor	%xmm7, %xmm10, %xmm2
+165.   3     31.0   0.0    19.3      vpaddd	%xmm3, %xmm2, %xmm2
+166.   3     36.0   0.0    13.7      vpalignr	$6, %ymm0, %ymm5, %ymm1
+167.   3     37.0   1.0    10.7      vextracti128	$1, %ymm5, %xmm8
+168.   3     38.0   2.0    11.7      vpalignr	$2, %ymm0, %ymm5, %ymm0
+169.   3     35.0   0.0    13.7      vpsrlw	$1, %ymm5, %ymm7
+170.   3     36.3   0.0    12.3      vpaddd	%xmm4, %xmm6, %xmm6
+171.   3     38.0   0.0    10.7      vpblendd	$15, %ymm0, %ymm1, %ymm1
+172.   3     34.7   0.3    13.3      vpsllw	$15, %ymm5, %ymm10
+173.   3     35.3   0.0    12.7      vpxor	%ymm7, %ymm14, %ymm7
+174.   3     19.0   2.3    25.0      vaesenc	%xmm12, %xmm4, %xmm14
+175.   3     35.0   0.3    12.0      vpsignw	%ymm10, %ymm15, %ymm10
+176.   3     35.3   0.0    11.7      vpxor	%ymm7, %ymm13, %ymm7
+177.   3     29.0   1.3    11.0      vpshufb	.LC8(%rip), %xmm2, %xmm2
+178.   3     36.7   0.0    9.7       vpxor	%ymm1, %ymm10, %ymm1
+179.   3     36.0   3.3    8.3       vpermq	$78, %ymm5, %ymm10
+180.   3     36.3   0.3    5.7       vaesenc	%xmm12, %xmm2, %xmm0
+181.   3     36.3   0.0    9.0       vpaddd	%xmm2, %xmm8, %xmm8
+182.   3     36.7   0.0    8.7       vpxor	%ymm1, %ymm9, %ymm1
+183.   3     40.7   0.0    0.0       vmovdqa	%xmm0, 384(%rsp)
+184.   3     37.3   0.0    14.3      vpxor	%xmm4, %xmm8, %xmm4
+185.   3     36.7   0.0    14.0      vpxor	%ymm7, %ymm1, %ymm1
+186.   3     1.0    1.0    43.7      vmovdqa	320(%rsp), %xmm0
+187.   3     10.0   8.0    33.7      vpaddd	336(%rsp), %xmm0, %xmm0
+188.   3     35.3   4.7    15.3      vpsraw	$15, %ymm5, %ymm7
+189.   3     33.3   2.3    9.3       vpshufb	.LC8(%rip), %xmm6, %xmm9
+190.   3     41.3   0.0    0.0       vmovdqa	%xmm9, 288(%rsp)
+191.   3     36.7   0.0    15.7      vpsllw	$15, %ymm1, %ymm8
+192.   3     29.7   0.0    22.7      vmovdqa	%xmm5, %xmm9
+193.   3     24.3   4.7    28.0      vpxor	%xmm0, %xmm3, %xmm3
+194.   3     36.7   0.0    14.7      vpsignw	%ymm8, %ymm15, %ymm8
+195.   3     35.3   0.0    14.0      vinserti128	$1, %xmm4, %ymm3, %ymm3
+196.   3     36.0   0.7    7.3       vpxor	-64(%r8,%rax), %ymm3, %ymm0
+197.   3     45.0   0.0    0.0       vmovdqu	%ymm0, -64(%rbx,%rax)
+198.   3     1.0    1.0    47.0      vmovdqu	-32(%r8,%rax), %ymm3
+199.   3     8.7    5.7    38.3      vpshufb	352(%rsp), %ymm3, %ymm2
+200.   3     1.3    1.3    46.7      vmovdqa	928(%rsp), %ymm3
+201.   3     27.0   9.3    28.0      vpshufd	$78, %ymm2, %ymm0
+202.   3     29.0   11.3   24.0      vpclmulqdq	$0, %ymm3, %ymm2, %ymm4
+203.   3     27.3   0.3    26.7      vpxor	%ymm2, %ymm0, %ymm0
+204.   3     30.7   3.3    13.3      vpclmulqdq	$0, 1056(%rsp), %ymm0, %ymm0
+205.   3     32.0   15.3   20.0      vpclmulqdq	$17, %ymm3, %ymm2, %ymm3
+206.   3     31.7   0.3    13.7      vpxor	64(%rsp), %ymm3, %ymm3
+207.   3     32.0   2.0    21.0      vpxor	%ymm4, %ymm11, %ymm4
+208.   3     1.0    1.0    45.0      vmovdqa	160(%rsp), %ymm11
+209.   3     10.7   8.0    34.0      vpxor	256(%rsp), %ymm11, %ymm6
+210.   3     1.0    1.0    44.3      vmovdqa	128(%rsp), %ymm11
+211.   3     34.0   1.7    18.3      vpxor	%ymm6, %ymm4, %ymm4
+212.   3     14.7   12.0   29.3      vpxor	224(%rsp), %ymm11, %ymm6
+213.   3     35.0   1.7    8.7       vpxor	32(%rsp), %ymm0, %ymm2
+214.   3     40.3   0.0    0.0       vmovdqa	%xmm1, 336(%rsp)
+215.   3     31.0   2.7    12.0      vpand	416(%rsp), %ymm7, %ymm7
+216.   3     1.0    1.0    42.7      vmovdqa	96(%rsp), %ymm11
+217.   3     40.3   1.0    0.0       vextracti128	$1, %ymm1, 256(%rsp)
+218.   3     15.3   13.0   27.7      vpxor	192(%rsp), %ymm11, %ymm0
+219.   3     32.0   9.3    19.0      vpsllw	$1, %ymm5, %ymm11
+220.   3     37.3   0.3    13.3      vpxor	%ymm6, %ymm3, %ymm3
+221.   3     32.0   3.0    18.3      vpsrlw	$1, %ymm1, %ymm6
+222.   3     41.7   0.0    8.7       vpxor	%ymm0, %ymm2, %ymm2
+223.   3     31.7   3.0    18.3      vpalignr	$6, %ymm5, %ymm1, %ymm0
+224.   3     32.7   0.0    17.3      vpxor	%ymm6, %ymm11, %ymm6
+225.   3     32.3   4.0    17.3      vpalignr	$2, %ymm5, %ymm1, %ymm5
+226.   3     33.0   0.0    16.3      vpxor	%ymm6, %ymm10, %ymm6
+227.   3     33.0   5.0    14.3      vpermq	$78, %ymm1, %ymm11
+228.   3     32.7   0.0    16.3      vpblendd	$15, %ymm5, %ymm0, %ymm0
+229.   3     1.0    1.0    41.7      vmovdqa	288(%rsp), %xmm5
+230.   3     33.0   0.0    15.3      vpxor	%ymm0, %ymm8, %ymm0
+231.   3     37.0   0.0    11.3      vpxor	%ymm7, %ymm0, %ymm0
+232.   3     15.0   7.7    29.0      vaesenc	%xmm12, %xmm5, %xmm7
+233.   3     31.0   10.3   16.7      vpxor	%xmm9, %xmm14, %xmm5
+234.   3     32.3   6.0    15.3      vpsllw	$1, %ymm1, %ymm14
+235.   3     36.7   0.0    10.3      vpxor	%ymm6, %ymm0, %ymm13
+236.   3     1.0    1.0    40.0      vmovdqa	384(%rsp), %xmm6
+237.   3     31.7   1.7    8.0       vpaddd	384(%rsp), %xmm5, %xmm5
+238.   3     32.7   7.3    14.0      vpsraw	$15, %ymm1, %ymm9
+239.   3     37.0   0.0    9.3       vpsllw	$15, %ymm13, %ymm10
+240.   3     31.7   0.0    6.0       vpand	416(%rsp), %ymm9, %ymm9
+241.   3     36.3   0.0    0.0       vextracti128	$1, %ymm13, 224(%rsp)
+242.   3     20.3   13.7   23.0      vaesenc	%xmm12, %xmm6, %xmm8
+243.   3     36.0   0.0    11.0      vpalignr	$6, %ymm1, %ymm13, %ymm6
+244.   3     19.7   0.3    19.7      vpxor	336(%rsp), %xmm8, %xmm8
+245.   3     36.3   1.0    10.0      vpalignr	$2, %ymm1, %ymm13, %ymm1
+246.   3     36.0   0.0    10.0      vpsignw	%ymm10, %ymm15, %ymm10
+247.   3     31.3   0.3    7.3       vpshufb	.LC8(%rip), %xmm5, %xmm5
+248.   3     34.7   0.3    10.7      vpsrlw	$1, %ymm13, %ymm0
+249.   3     35.7   0.0    9.0       vpblendd	$15, %ymm1, %ymm6, %ymm6
+250.   3     32.0   6.0    12.7      vpaddd	%xmm7, %xmm8, %xmm8
+251.   3     36.3   0.0    8.0       vpxor	%ymm6, %ymm10, %ymm6
+252.   3     34.3   0.0    9.7       vpxor	%ymm0, %ymm14, %ymm0
+253.   3     31.7   0.7    6.0       vpshufb	.LC8(%rip), %xmm8, %xmm1
+254.   3     37.3   0.0    7.0       vpxor	%ymm6, %ymm9, %ymm6
+255.   3     34.3   0.0    9.7       vpxor	%ymm0, %ymm11, %ymm0
+256.   3     23.7   10.3   16.3      vaesenc	%xmm12, %xmm7, %xmm14
+257.   3     38.7   0.0    0.0       vmovdqa	%xmm1, 336(%rsp)
+258.   3     37.3   0.0    12.0      vpxor	%ymm0, %ymm6, %ymm10
+259.   3     35.7   0.0    9.3       vaesenc	%xmm12, %xmm5, %xmm9
+260.   3     1.0    1.0    42.0      vmovdqa	256(%rsp), %xmm1
+261.   3     18.0   16.3   23.7      vpaddd	288(%rsp), %xmm1, %xmm0
+262.   3     29.7   0.7    11.7      vpaddd	224(%rsp), %xmm5, %xmm1
+263.   3     29.0   9.7    12.0      vpxor	384(%rsp), %xmm0, %xmm0
+264.   3     37.0   0.0    10.7      vpxor	%xmm1, %xmm7, %xmm7
+265.   3     32.0   1.0    13.3      vextracti128	$1, %ymm2, %xmm1
+266.   3     37.7   0.0    7.3       vinserti128	$1, %xmm7, %ymm0, %ymm0
+267.   3     37.7   0.0    1.3       vpxor	-32(%r8,%rax), %ymm0, %ymm0
+268.   3     34.7   0.3    12.0      vpxor	%xmm2, %xmm1, %xmm1
+269.   3     46.0   0.0    0.0       vmovdqu	%ymm0, -32(%rbx,%rax)
+270.   3     27.0   8.0    27.7      vextracti128	$1, %ymm4, %xmm0
+271.   3     30.3   0.3    26.3      vpxor	%xmm4, %xmm0, %xmm0
+272.   3     30.7   6.0    23.7      vextracti128	$1, %ymm3, %xmm4
+273.   3     34.3   1.0    21.7      vpxor	%xmm3, %xmm4, %xmm3
+274.   3     35.0   0.0    20.7      vpxor	%xmm3, %xmm0, %xmm2
+275.   3     35.7   0.0    19.7      vpxor	%xmm2, %xmm1, %xmm1
+276.   3     36.3   0.0    18.7      vpslldq	$8, %xmm1, %xmm2
+277.   3     36.7   0.3    18.3      vpsrldq	$8, %xmm1, %xmm1
+278.   3     37.0   0.0    17.7      vpxor	%xmm2, %xmm0, %xmm0
+279.   3     37.0   0.0    17.3      vpxor	%xmm1, %xmm3, %xmm2
+280.   3     37.3   0.0    16.7      vpsrld	$31, %xmm0, %xmm4
+281.   3     37.3   0.3    16.3      vpslld	$1, %xmm0, %xmm3
+282.   3     37.7   0.0    15.7      vpslldq	$4, %xmm4, %xmm0
+283.   3     37.7   0.0    15.7      vpsrldq	$12, %xmm4, %xmm7
+284.   3     38.3   0.0    14.7      vpor	%xmm3, %xmm0, %xmm0
+285.   3     37.3   1.0    15.3      vpsrld	$31, %xmm2, %xmm1
+286.   3     38.7   0.0    13.7      vpslld	$30, %xmm0, %xmm5
+287.   3     38.3   0.0    13.7      vpslld	$31, %xmm0, %xmm4
+288.   3     39.0   1.0    12.7      vpslld	$25, %xmm0, %xmm3
+289.   3     37.7   2.3    14.0      vpslld	$1, %xmm2, %xmm2
+290.   3     38.7   0.0    12.7      vpxor	%xmm5, %xmm4, %xmm4
+291.   3     39.3   0.0    11.7      vpxor	%xmm3, %xmm4, %xmm4
+292.   3     36.3   0.0    14.3      vpslldq	$4, %xmm1, %xmm1
+293.   3     39.7   0.0    10.7      vpsrldq	$4, %xmm4, %xmm3
+294.   3     39.3   0.0    10.7      vpslldq	$12, %xmm4, %xmm4
+295.   3     37.0   0.0    13.0      vpor	%xmm2, %xmm1, %xmm1
+296.   3     40.0   0.0    9.7       vpxor	%xmm4, %xmm0, %xmm0
+297.   3     37.3   0.0    12.0      vpor	%xmm7, %xmm1, %xmm1
+298.   3     40.3   0.0    8.7       vpsrld	$2, %xmm0, %xmm6
+299.   3     40.0   0.0    8.7       vpsrld	$7, %xmm0, %xmm5
+300.   3     40.7   1.0    7.7       vpsrld	$1, %xmm0, %xmm4
+301.   3     40.7   0.0    7.7       vpxor	%xmm5, %xmm3, %xmm3
+302.   3     41.3   0.0    6.7       vpxor	%xmm6, %xmm4, %xmm4
+303.   3     41.0   0.0    6.7       vpxor	%xmm0, %xmm3, %xmm3
+304.   3     41.7   0.0    5.7       vpxor	%xmm4, %xmm1, %xmm1
+305.   3     42.3   0.0    4.7       vpxor	%xmm3, %xmm1, %xmm0
+306.   3     43.3   0.0    3.7       vmovdqa	%xmm0, %xmm3
+       921   29.1   2.1    16.5      <total>

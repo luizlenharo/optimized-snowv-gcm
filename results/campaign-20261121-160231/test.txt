@@ -1,0 +1,15 @@
+difftest: ref v0, SEED=0x18ea24b5b220d41d, 10000 iterações, maxlen 16448
+PASS  v1 vs v0
+PASS  v2 vs v0
+PASS  v3 vs v0
+ghashtest: SEED=0x18ea24bafaec2f9b, 4000 iterações
+PASS  passo 2: ghash_ref == tag XOR E_K(J0) do OpenSSL (4000 iterações)
+PASS  passo 3: hook ghash de v0 == ghash_ref (4000 iterações)
+PASS  passo 3: hook ghash de v1 == ghash_ref (4000 iterações)
+PASS  passo 3: hook ghash de v2 == ghash_ref (4000 iterações)
+PASS  passo 3: hook ghash de v3 == ghash_ref (4000 iterações)
+PASS  artigo: ghash_ref(h, aad, ct) ^ mask == tag em 6 vetor(es) de tests/vectors/snowv_appendix_c.txt
+OK   v0: 9 ok, 0 falha(s), 0 pulado(s) de 9 vetor(es)
+OK   v1: 9 ok, 0 falha(s), 0 pulado(s) de 9 vetor(es)
+OK   v2: 9 ok, 0 falha(s), 0 pulado(s) de 9 vetor(es)
+OK   v3: 9 ok, 0 falha(s), 0 pulado(s) de 9 vetor(es)

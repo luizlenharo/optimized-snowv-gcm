@@ -1,0 +1,3 @@
+# SINTÉTICO: cabeçalho errado de propósito (teste negativo do plot.py)
+impl,op,size,aadlen,samples,cycles_median,cycles_p10,cycles_p90,cpb,instr_median,ipc,ns_median,gbps_median,cycles_source
+v1,seal,64,0,1,1,1,1,1,1,1,1,1,pmu

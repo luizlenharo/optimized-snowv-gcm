@@ -1,0 +1,11 @@
+# Flags de ISA por versão, as mesmas de mk/versions.mk. As flags comuns
+# (-Iinclude, -std=gnu11...) vêm de compile_flags.txt.
+If:
+  PathMatch: versions/(v1|v2|common)/.*
+CompileFlags:
+  Add: [-maes, -mpclmul, -mavx2]
+---
+If:
+  PathMatch: versions/v3/.*
+CompileFlags:
+  Add: [-maes, -mpclmul, -mavx2, -mvpclmulqdq]

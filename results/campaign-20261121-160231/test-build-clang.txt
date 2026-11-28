@@ -1,0 +1,8 @@
+OK   v0: 9 ok, 0 falha(s), 0 pulado(s) de 9 vetor(es)
+OK   v1: 9 ok, 0 falha(s), 0 pulado(s) de 9 vetor(es)
+OK   v2: 9 ok, 0 falha(s), 0 pulado(s) de 9 vetor(es)
+OK   v3: 9 ok, 0 falha(s), 0 pulado(s) de 9 vetor(es)
+difftest: ref v0, SEED=0x18ea24bd592a9fbf, 10000 iterações, maxlen 16448
+PASS  v1 vs v0
+PASS  v2 vs v0
+PASS  v3 vs v0

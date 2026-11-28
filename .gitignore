@@ -1,0 +1,30 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# Builds
+build/
+build-*/
+
+# uiCA: clone de terceiros (https://github.com/andreas-abel/uiCA)
+uiCA/
+
+# Vídeo: artefatos gerados e modelo de voz (grandes)
+video/build/
+video/aula.mp4
+video/voices/*.onnx
+
+# LaTeX auxiliares
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz

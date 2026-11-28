@@ -1,0 +1,46 @@
+== região 'snowv_fill': 26 instruções -> build/analysis/snowv_gcm_v1-gcc-snowv_fill.uica.{s,o,dis}
+== uiCA -arch TGL (proxy do Redwood Cove; ver ressalva no cabeçalho)
+Throughput (in cycles per iteration): 8.18
+Bottleneck: Predecoder
+
+The following throughputs could be achieved if the given property were the only bottleneck:
+
+  - Predecoder: 8.19
+  - Decoder: 7.00
+  - Issue: 5.40
+  - Ports: 7.67
+  - Dependencies: 3.00
+
+┌───────────────────────┬────────┬───────┬─────────────────────────────────────────────────────────────────────────────────────────┐
+│ MITE   MS   DSB   LSD │ Issued │ Exec. │ Port 0   Port 1   Port 2   Port 3   Port 4   Port 5   Port 6   Port 7   Port 8   Port 9 │
+├───────────────────────┼────────┼───────┼─────────────────────────────────────────────────────────────────────────────────────────┤
+│  1                    │   1    │       │                                                                                         │ ]8;;https://www.uops.info/html-instr/VMOVDQA_6F_XMM_XMM.htmlvmovdqa xmm10, xmm0]8;;
+│  1                    │   1    │   1   │  0.55     0.45                                                                          │ ]8;;https://www.uops.info/html-instr/VPSLLW_YMM_YMM_I8.htmlvpsllw ymm1, ymm0, 0x1]8;;
+│  1                    │   1    │   1   │                                                1                                        │ ]8;;https://www.uops.info/html-instr/VPERMQ_YMM_YMM_I8.htmlvpermq ymm5, ymm0, 0x4e]8;;
+│  1                    │   1    │   1   │  0.31     0.69                                                                          │ ]8;;https://www.uops.info/html-instr/VPSRAW_YMM_YMM_I8.htmlvpsraw ymm2, ymm0, 0xf]8;;
+│  1                    │   1    │   1   │  0.69     0.31                                                                          │ ]8;;https://www.uops.info/html-instr/VPSLLW_YMM_YMM_I8.htmlvpsllw ymm12, ymm3, 0xf]8;;
+│  1                    │   1    │   1   │                                                1                                        │ ]8;;https://www.uops.info/html-instr/VEXTRACTI128_XMM_YMM_I8.htmlvextracti128 xmm4, ymm3, 0x1]8;;
+│  1                    │   1    │   1   │                                                1                                        │ ]8;;https://www.uops.info/html-instr/VPALIGNR_YMM_YMM_YMM_I8.htmlvpalignr ymm13, ymm3, ymm0, 0x6]8;;
+│  1                    │   1    │   1   │                                                1                                        │ ]8;;https://www.uops.info/html-instr/VPALIGNR_YMM_YMM_YMM_I8.htmlvpalignr ymm0, ymm3, ymm0, 0x2]8;;
+│  1                    │   1    │   1   │  0.62     0.38                                                                          │ ]8;;https://www.uops.info/html-instr/VPSIGNW_YMM_YMM_YMM.htmlvpsignw ymm12, ymm15, ymm12]8;;
+│  1                    │   1    │   1   │  0.48     0.14                                0.38                                      │ ]8;;https://www.uops.info/html-instr/VPBLENDD_YMM_YMM_YMM_I8.htmlvpblendd ymm0, ymm13, ymm0, 0xf]8;;
+│  1                    │   1    │   1   │  0.41     0.59                                                                          │ ]8;;https://www.uops.info/html-instr/VPSRLW_YMM_YMM_I8.htmlvpsrlw ymm11, ymm3, 0x1]8;;
+│  1                    │   1    │   1   │  0.21     0.55                                0.24                                      │ ]8;;https://www.uops.info/html-instr/VPAND_YMM_YMM_YMM.htmlvpand ymm2, ymm14, ymm2]8;;
+│  1                    │   1    │   1   │  0.59     0.34                                0.07                                      │ ]8;;https://www.uops.info/html-instr/VPXOR_YMM_YMM_YMM.htmlvpxor ymm0, ymm12, ymm0]8;;
+│  1                    │   1    │   1   │  0.28     0.24                                0.48                                      │ ]8;;https://www.uops.info/html-instr/VPXOR_YMM_YMM_YMM.htmlvpxor ymm2, ymm2, ymm0]8;;
+│  1                    │   1    │   1   │  0.24     0.38                                0.38                                      │ ]8;;https://www.uops.info/html-instr/VPXOR_YMM_YMM_YMM.htmlvpxor ymm0, ymm1, ymm11]8;;
+│  1                    │   1    │   1   │  0.45     0.48                                0.07                                      │ ]8;;https://www.uops.info/html-instr/VPXOR_XMM_XMM_XMM.htmlvpxor xmm1, xmm7, xmm10]8;;
+│  1                    │   1    │   1   │  0.52     0.1                                 0.38                                      │ ]8;;https://www.uops.info/html-instr/VPXOR_YMM_YMM_YMM.htmlvpxor ymm0, ymm0, ymm5]8;;
+│  1                    │   1    │   1   │  0.24     0.34                                0.41                                      │ ]8;;https://www.uops.info/html-instr/VPADDD_XMM_XMM_XMM.htmlvpaddd xmm1, xmm1, xmm8]8;;
+│  1                    │   1    │   1   │  0.59     0.41                                                                          │ ]8;;https://www.uops.info/html-instr/VAESENC_XMM_XMM_XMM.htmlvaesenc xmm7, xmm8, xmm9]8;;
+│  1                    │   1    │   1   │  0.52     0.34                                0.14                                      │ ]8;;https://www.uops.info/html-instr/VPXOR_YMM_YMM_YMM.htmlvpxor ymm2, ymm2, ymm0]8;;
+│  1                    │   1    │   1   │  0.38     0.1                                 0.52                                      │ ]8;;https://www.uops.info/html-instr/VPADDD_XMM_XMM_XMM.htmlvpaddd xmm0, xmm6, xmm4]8;;
+│  1                    │   1    │   1   │  0.03     0.55                                0.41                                      │ ]8;;https://www.uops.info/html-instr/VPXOR_XMM_XMM_XMM.htmlvpxor xmm0, xmm8, xmm0]8;;
+│  1                    │   1    │       │                                                                                         │ ]8;;https://www.uops.info/html-instr/VMOVDQA_6F_YMM_YMM.htmlvmovdqa ymm5, ymm2]8;;
+│  1                    │   1    │   1   │  0.34     0.66                                                                          │ ]8;;https://www.uops.info/html-instr/VAESENC_XMM_XMM_XMM.htmlvaesenc xmm8, xmm6, xmm9]8;;
+│  2                    │   2    │   2   │           0.55     0.52     0.48              0.45                                      │ ]8;;https://www.uops.info/html-instr/VPSHUFB_XMM_XMM_M128.htmlvpshufb xmm6, xmm1, xmmword ptr [rip+0x6]]8;;
+│  1                    │   1    │   2   │                                      0.52                       0.52     0.48     0.48  │ ]8;;https://www.uops.info/html-instr/VMOVDQU_M128_XMM.htmlvmovdqu xmmword ptr [rdx+rax*1-0x10], xmm0]8;;
+├───────────────────────┼────────┼───────┼─────────────────────────────────────────────────────────────────────────────────────────┤
+│  27                   │   27   │  26   │  7.45     7.62     0.52     0.48     0.52     7.93              0.52     0.48     0.48  │ Total
+└───────────────────────┴────────┴───────┴─────────────────────────────────────────────────────────────────────────────────────────┘
+
