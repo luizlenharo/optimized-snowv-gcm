@@ -1,0 +1,19 @@
+# started on Sat Nov 21 16:13:25 2026
+
+
+ Performance counter stats for 'build/bench --cpu 3 --impl v2 --op seal --sizes 256 --samples 11 --warmup-ms 0' (3 runs):
+
+       125,620,171      cpu_core/cycles/u                                                       ( +-  0.33% )  (61.48%)
+       126,971,812      cpu_core/instructions/u                                                 ( +-  0.17% )  (61.47%)
+            40,502      cpu_core/branch-misses/u                                                ( +-  0.58% )  (61.46%)
+       129,211,813      cpu_core/uops_issued.any/u                                              ( +-  0.46% )  (61.46%)
+        24,279,093      cpu_core/uops_dispatched.port_0/u                                        ( +-  0.08% )  (62.39%)
+        24,386,706      cpu_core/uops_dispatched.port_1/u                                        ( +-  0.15% )  (64.32%)
+           790,785      cpu_core/uops_dispatched.port_2_3_10/u                                        ( +-  0.60% )  (66.24%)
+           511,863      cpu_core/uops_dispatched.port_4_9/u                                        ( +- 18.06% )  (68.17%)
+        49,004,922      cpu_core/uops_dispatched.port_5_11/u                                        ( +-  0.63% )  (69.16%)
+        26,758,120      cpu_core/uops_dispatched.port_6/u                                        ( +-  0.46% )  (66.99%)
+           623,358      cpu_core/uops_dispatched.port_7_8/u                                        ( +-  0.21% )  (62.66%)
+
+       0.052411267 +- 0.000232124 seconds time elapsed  ( +-  0.44% )
+

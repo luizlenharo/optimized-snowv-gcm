@@ -1,0 +1,19 @@
+# started on Sat Nov 21 16:06:16 2026
+
+
+ Performance counter stats for 'build/bench --cpu 3 --impl ossl-chacha20poly1305 --op seal --sizes 16384 --samples 3001' (3 runs):
+
+       646,034,778      cpu_core/cycles/u                                                       ( +- 10.30% )  (63.22%)
+     1,594,205,555      cpu_core/instructions/u                                                 ( +- 11.80% )  (63.57%)
+           137,803      cpu_core/branch-misses/u                                                ( +- 10.04% )  (63.91%)
+     1,602,690,824      cpu_core/uops_issued.any/u                                              ( +- 11.73% )  (64.04%)
+       432,501,577      cpu_core/uops_dispatched.port_0/u                                        ( +- 12.03% )  (64.05%)
+       439,220,860      cpu_core/uops_dispatched.port_1/u                                        ( +- 12.05% )  (64.05%)
+       182,560,439      cpu_core/uops_dispatched.port_2_3_10/u                                        ( +- 12.64% )  (64.05%)
+        45,073,085      cpu_core/uops_dispatched.port_4_9/u                                        ( +- 12.35% )  (64.05%)
+       452,580,958      cpu_core/uops_dispatched.port_5_11/u                                        ( +- 11.42% )  (63.97%)
+        49,109,395      cpu_core/uops_dispatched.port_6/u                                        ( +-  4.09% )  (63.33%)
+        45,544,812      cpu_core/uops_dispatched.port_7_8/u                                        ( +- 11.59% )  (62.92%)
+
+       0.297368355 +- 0.008260395 seconds time elapsed  ( +-  2.78% )
+

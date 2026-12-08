@@ -1,0 +1,19 @@
+# started on Sat Nov 21 16:13:27 2026
+
+
+ Performance counter stats for 'build-gcc-O3/bench --cpu 3 --impl v3 --op seal --sizes 256 --samples 11 --warmup-ms 0' (3 runs):
+
+       125,080,177      cpu_core/cycles/u                                                       ( +-  1.02% )  (61.30%)
+       126,805,584      cpu_core/instructions/u                                                 ( +-  0.05% )  (61.30%)
+            40,123      cpu_core/branch-misses/u                                                ( +-  1.21% )  (61.29%)
+       128,995,162      cpu_core/uops_issued.any/u                                              ( +-  1.39% )  (61.69%)
+        24,374,786      cpu_core/uops_dispatched.port_0/u                                        ( +-  0.35% )  (63.59%)
+        24,558,255      cpu_core/uops_dispatched.port_1/u                                        ( +-  0.26% )  (65.53%)
+           889,807      cpu_core/uops_dispatched.port_2_3_10/u                                        ( +-  6.29% )  (67.46%)
+           718,180      cpu_core/uops_dispatched.port_4_9/u                                        ( +- 26.29% )  (69.00%)
+        48,734,212      cpu_core/uops_dispatched.port_5_11/u                                        ( +-  0.05% )  (68.57%)
+        26,771,120      cpu_core/uops_dispatched.port_6/u                                        ( +-  0.59% )  (64.99%)
+           636,926      cpu_core/uops_dispatched.port_7_8/u                                        ( +-  1.43% )  (61.56%)
+
+       0.051912593 +- 0.000087680 seconds time elapsed  ( +-  0.17% )
+
